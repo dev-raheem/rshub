@@ -1,0 +1,677 @@
+import type { SeedProduct } from '../types.js';
+import { colourVariants, paragraphs, rs, single, specs } from './helpers.js';
+
+const AARAA_MFR = 'Aaraa Naturals Pvt. Ltd., Phase 2, MIDC Taloja, Navi Mumbai, Maharashtra 410208 (fictional demo manufacturer). Cosmetic licence details are printed on the pack.';
+const STRYDO_MFR = 'Strydo Sports India Pvt. Ltd., Sikandra Industrial Area, Agra, Uttar Pradesh 282007 (fictional demo manufacturer)';
+const FITVANA_MFR = 'Fitvana Wellness Products LLP, Sector 8, IMT Manesar, Haryana 122050 (fictional demo manufacturer)';
+const INKWELL = 'Inkwell Press, 14 Residency Road, Lucknow, Uttar Pradesh 226001 (fictional demo publisher)';
+const TINKER_MFR = 'Tinker Tots Toys Pvt. Ltd., Channapatna Craft Park, Channapatna, Karnataka 562160 (fictional demo manufacturer)';
+const ROADPAL_MFR = 'RoadPal Auto Accessories Pvt. Ltd., Chakan MIDC, Pune, Maharashtra 410501 (fictional demo manufacturer)';
+
+export const LIFESTYLE_PRODUCTS: SeedProduct[] = [
+  // ───────────────────────────── beauty ─────────────────────────────
+  {
+    slug: 'aaraa-vitamin-c-face-serum',
+    title: 'Aaraa Naturals 10% Vitamin C Brightening Face Serum with Kakadu Plum, 30 ml',
+    category: 'beauty',
+    brand: 'aaraa',
+    seller: 'rangrez',
+    review: 'beauty',
+    isFeatured: true,
+    description: paragraphs(
+      `A lightweight, fast-absorbing serum with 10 percent stabilised ethyl ascorbic acid (a gentle, long-lasting form of
+       vitamin C), Kakadu plum extract and 1 percent hyaluronic acid. Used daily, it helps fade dark spots and tanning,
+       evens out skin tone and gives a healthy, natural glow without stickiness.`,
+      `The formula is fragrance-free, non-comedogenic and suitable for all skin types, including sensitive and acne-prone
+       skin. The amber glass bottle with a dropper protects the vitamin C from light so it stays potent.`,
+      `How to use: apply 3–4 drops on clean skin every morning, follow with moisturiser and sunscreen. Patch test before
+       first use.`,
+    ),
+    highlights: ['10% stabilised vitamin C (ethyl ascorbic acid)', 'With Kakadu plum and hyaluronic acid', 'Fades dark spots and evens skin tone', 'Fragrance-free, non-comedogenic', 'Dermatologically tested, for all skin types'],
+    specifications: specs({ Product: { 'Net Volume': '30 ml', 'Skin Type': 'All skin types', 'Key Ingredients': 'Ethyl ascorbic acid 10%, Kakadu plum, hyaluronic acid', 'Shelf Life': '24 months (6 months after opening)' } }),
+    variants: single('AR-VITC-30', rs(549), rs(899), 70, 120),
+    images: ['serum-roller', 'serum-dropper-wood', 'serum-white-dropper'],
+    tags: ['vitamin c serum', 'skincare', 'brightening'],
+    searchKeywords: ['vitamin c serum', 'face serum', 'serum for glowing skin', 'dark spot serum', 'skincare'],
+    warranty: null,
+    countryOfOrigin: 'India',
+    manufacturerDetails: AARAA_MFR,
+    returnWindowDays: 7,
+  },
+  {
+    slug: 'aaraa-hydrating-gel-moisturiser',
+    title: 'Aaraa Naturals Oil-Free Hydrating Gel Moisturiser with Aloe and Niacinamide, 50 g',
+    category: 'beauty',
+    brand: 'aaraa',
+    seller: 'rangrez',
+    review: 'beauty',
+    description: paragraphs(
+      `A refreshing water-gel moisturiser that hydrates for up to 48 hours without feeling heavy, ideal for humid Indian
+       weather and oily or combination skin. Aloe vera soothes, 2 percent niacinamide refines pores and controls shine, and
+       ceramides strengthen the skin barrier.`,
+      `It absorbs in seconds and sits perfectly under sunscreen and makeup. Free from parabens, sulphates, mineral oil and
+       added fragrance.`,
+    ),
+    highlights: ['48-hour lightweight hydration', '2% niacinamide refines pores', 'Aloe vera and ceramides', 'Oil-free, non-sticky gel', 'No parabens or fragrance'],
+    specifications: specs({ Product: { 'Net Weight': '50 g', 'Skin Type': 'Oily, combination, normal', 'Key Ingredients': 'Aloe vera, niacinamide 2%, ceramides' } }),
+    variants: single('AR-GELMOIST-50', rs(399), rs(650), 85, 120),
+    images: ['gel-jar-hands', 'cream-jar-closeup'],
+    tags: ['moisturiser', 'gel', 'oil free', 'skincare'],
+    searchKeywords: ['moisturizer', 'gel moisturiser', 'moisturiser for oily skin', 'face cream', 'niacinamide'],
+    warranty: null,
+    countryOfOrigin: 'India',
+    manufacturerDetails: AARAA_MFR,
+    returnWindowDays: 7,
+  },
+  {
+    slug: 'aaraa-matte-liquid-lipstick',
+    title: 'Aaraa Naturals Transfer-Proof Matte Liquid Lipstick, 4.5 ml',
+    category: 'beauty',
+    brand: 'aaraa',
+    seller: 'rangrez',
+    review: 'beauty',
+    isReturnable: false,
+    description: paragraphs(
+      `Bold, velvety colour that lasts through chai, meals and meetings. The creamy liquid formula glides on smoothly and
+       sets to a comfortable, transfer-proof matte finish in under a minute, enriched with vitamin E and jojoba oil so
+       lips never feel dry or cracked.`,
+      `The precision doe-foot applicator makes defining your lip line easy. Shades are designed for Indian skin tones.
+       For hygiene reasons, opened lipsticks cannot be returned.`,
+    ),
+    highlights: ['Transfer-proof matte finish', 'Lasts up to 12 hours', 'Vitamin E and jojoba oil', 'Shades for Indian skin tones', 'Precision doe-foot applicator'],
+    specifications: specs({ Product: { 'Net Volume': '4.5 ml', Finish: 'Matte', 'Key Ingredients': 'Vitamin E, jojoba oil' } }),
+    variants: colourVariants({
+      sku: 'AR-LIPMATTE',
+      colours: [
+        { name: 'Nude Rose', hex: '#B5726B', code: 'NRS' },
+        { name: 'Brick Red', hex: '#8E2B22', code: 'BRK' },
+        { name: 'Berry Plum', hex: '#6E2346', code: 'BRY' },
+      ],
+      pricePaise: rs(349),
+      mrpPaise: rs(599),
+      stock: [60, 45, 30],
+      weightGrams: 60,
+    }),
+    images: ['lipstick-nude', 'makeup-brushes'],
+    tags: ['lipstick', 'matte', 'makeup'],
+    searchKeywords: ['lipstick', 'matte lipstick', 'liquid lipstick', 'long lasting lipstick', 'nude lipstick'],
+    warranty: null,
+    countryOfOrigin: 'India',
+    manufacturerDetails: AARAA_MFR,
+    returnWindowDays: 7,
+  },
+  {
+    slug: 'aaraa-bhringraj-hair-oil',
+    title: 'Aaraa Naturals Bhringraj and Rosemary Hair Growth Oil, 200 ml',
+    category: 'beauty',
+    brand: 'aaraa',
+    seller: 'rangrez',
+    review: 'beauty',
+    description: paragraphs(
+      `A traditional Ayurvedic recipe, updated. Bhringraj, amla and brahmi are slow-infused in cold-pressed coconut and
+       sesame oils, then blended with rosemary and onion seed oils to nourish the scalp, reduce hair fall and support
+       thicker, stronger hair.`,
+      `The light, non-sticky formula washes out easily. Massage into the scalp 2–3 times a week, leave on for at least an
+       hour or overnight, then shampoo.`,
+    ),
+    highlights: ['Bhringraj, amla, brahmi and rosemary', 'Cold-pressed coconut and sesame base', 'Helps reduce hair fall', 'Light, non-sticky, easy to wash out', 'Dropper bottle for scalp application'],
+    specifications: specs({ Product: { 'Net Volume': '200 ml', 'Hair Type': 'All hair types', 'Key Ingredients': 'Bhringraj, amla, brahmi, rosemary oil, onion seed oil' } }),
+    variants: single('AR-HAIROIL-200', rs(299), rs(450), 90, 280),
+    images: ['dropper-amber', 'hair-care-model'],
+    tags: ['hair oil', 'ayurvedic', 'hair care'],
+    searchKeywords: ['hair oil', 'bhringraj oil', 'hair growth oil', 'rosemary oil', 'hair fall oil'],
+    warranty: null,
+    countryOfOrigin: 'India',
+    manufacturerDetails: AARAA_MFR,
+    returnWindowDays: 7,
+  },
+  {
+    slug: 'aaraa-nude-eyeshadow-palette',
+    title: 'Aaraa Naturals Everyday Nudes 12-Shade Eyeshadow Palette',
+    category: 'beauty',
+    brand: 'aaraa',
+    seller: 'rangrez',
+    review: 'beauty',
+    description: paragraphs(
+      `Twelve wearable shades, from soft mattes for everyday looks to shimmering bronzes for festive nights. The buttery,
+       highly pigmented powders blend effortlessly and build without patchiness, with minimal fallout.`,
+      `The compact palette has a full-size mirror, making it perfect for travel. Cruelty-free and talc-free.`,
+    ),
+    highlights: ['12 shades: 8 mattes, 4 shimmers', 'Highly pigmented, easy to blend', 'Minimal fallout', 'Full-size mirror, travel friendly', 'Talc-free and cruelty-free'],
+    specifications: specs({ Product: { Shades: '12', 'Net Weight': '12 g (1 g x 12)', Finish: 'Matte and shimmer' } }),
+    variants: single('AR-EYEPAL12', rs(599), rs(999), 40, 150),
+    images: ['eyeshadow-palette', 'makeup-brushes'],
+    tags: ['eyeshadow', 'makeup', 'palette'],
+    searchKeywords: ['eyeshadow palette', 'eye makeup', 'nude palette', 'makeup kit'],
+    warranty: null,
+    countryOfOrigin: 'India',
+    manufacturerDetails: AARAA_MFR,
+    isReturnable: false,
+    returnWindowDays: 7,
+  },
+
+  // ───────────────────────────── sports ─────────────────────────────
+  {
+    slug: 'strydo-kashmir-willow-cricket-bat',
+    title: 'Strydo Thunder Kashmir Willow Cricket Bat for Leather and Tennis Ball',
+    category: 'sports',
+    brand: 'strydo',
+    seller: 'khelkitab',
+    review: 'sports',
+    isFeatured: true,
+    description: paragraphs(
+      `Hand-crafted from Grade 1 Kashmir willow with 8 to 10 straight grains, the Strydo Thunder has a low middle and a
+       thick edge profile for powerful drives off the front foot. The pre-knocked blade is ready for leather-ball net
+       sessions after a short knock-in, and is equally at home in tennis-ball gully cricket.`,
+      `A cane handle with rubber inserts absorbs shock, a non-slip chevron grip keeps your hands secure, and a toe guard
+       protects against cracks. Comes with a padded full-length cover.`,
+      `Note: oil lightly with raw linseed oil before first use and knock in for 2–3 hours for leather balls.`,
+    ),
+    highlights: ['Grade 1 Kashmir willow, 8–10 grains', 'Low middle, thick edges for power', 'Pre-knocked; leather and tennis ball', 'Cane handle with shock-absorbing inserts', 'Full-length padded cover included'],
+    specifications: specs({ Product: { Willow: 'Kashmir willow, Grade 1', Handle: 'Cane with rubber inserts', Weight: '1,150–1,250 g (Full Size)', 'Suitable For': 'Leather and tennis ball' } }),
+    variants: [
+      { sku: 'STR-BAT-KW-S5', title: 'Size 5 (age 10–12)', size: 'Size 5', pricePaise: rs(1199), mrpPaise: rs(2299), stock: 12, weightGrams: 1300 },
+      { sku: 'STR-BAT-KW-S6', title: 'Size 6 (age 13–15)', size: 'Size 6', pricePaise: rs(1299), mrpPaise: rs(2499), stock: 14, weightGrams: 1400 },
+      { sku: 'STR-BAT-KW-SH', title: 'Full Size (Short Handle)', size: 'Full Size SH', pricePaise: rs(1499), mrpPaise: rs(2999), stock: 25, weightGrams: 1600 },
+    ],
+    images: ['cricket-batsman', 'cricket-ball-grass'],
+    tags: ['cricket bat', 'kashmir willow', 'cricket'],
+    searchKeywords: ['cricket bat', 'kashmir willow bat', 'bat for leather ball', 'tennis ball bat', 'cricket kit'],
+    warranty: '3 months warranty against manufacturing defects (not for misuse)',
+    countryOfOrigin: 'India',
+    manufacturerDetails: STRYDO_MFR,
+    returnWindowDays: 7,
+  },
+  {
+    slug: 'strydo-match-football-size-5',
+    title: 'Strydo Pro Match Football, Size 5, Hand-Stitched',
+    category: 'sports',
+    brand: 'strydo',
+    seller: 'khelkitab',
+    review: 'sports',
+    description: paragraphs(
+      `A hand-stitched, 32-panel match football made in Jalandhar from durable PU with a soft cushion layer for a great
+       touch. The butyl bladder holds air pressure for weeks, and the ball keeps its round shape after hard shots.`,
+      `Suitable for grass and artificial turf, for school matches, club training and weekend five-a-side games.`,
+    ),
+    highlights: ['Hand-stitched 32-panel design', 'Durable PU with cushion layer', 'Butyl bladder retains air longer', 'For grass and artificial turf', 'Official size 5'],
+    specifications: specs({ Product: { Size: '5', Material: 'PU, hand-stitched', Bladder: 'Butyl', Panels: '32' } }),
+    variants: single('STR-FOOTBALL-S5', rs(799), rs(1499), 40, 500),
+    images: ['football-foot'],
+    tags: ['football', 'size 5', 'sports'],
+    searchKeywords: ['football', 'football size 5', 'soccer ball', 'match ball'],
+    warranty: '3 months warranty against seam defects',
+    countryOfOrigin: 'India',
+    manufacturerDetails: STRYDO_MFR,
+    returnWindowDays: 7,
+  },
+  {
+    slug: 'strydo-carbon-lite-badminton-racquet',
+    title: 'Strydo Carbon Lite 80 Full-Graphite Badminton Racquet with Cover (Strung)',
+    category: 'sports',
+    brand: 'strydo',
+    seller: 'khelkitab',
+    review: 'sports',
+    description: paragraphs(
+      `At just 80 grams, the Carbon Lite is a fast, manoeuvrable full-graphite racquet that helps intermediate players
+       react quicker at the net and generate effortless power on smashes. The isometric head enlarges the sweet spot for
+       more forgiving shots.`,
+      `It comes factory-strung at 24 lbs with a durable string, plus a full-length cover. Suitable for club play and
+       regular practice.`,
+    ),
+    highlights: ['Full-graphite frame, 80 g', 'Isometric head for a bigger sweet spot', 'Factory-strung at 24 lbs', 'Medium-flex shaft', 'Full-length cover included'],
+    specifications: specs({ Product: { Material: 'Full graphite', Weight: '80 g (4U)', 'String Tension': '24 lbs (max 28 lbs)', 'Grip Size': 'G4' } }),
+    variants: single('STR-BADMINTON-CL80', rs(1299), rs(2499), 26, 300),
+    images: ['badminton-player'],
+    tags: ['badminton', 'racquet', 'sports'],
+    searchKeywords: ['badminton racket', 'badminton racquet', 'graphite racket', 'shuttle racket'],
+    warranty: '6 months warranty on frame',
+    countryOfOrigin: 'India',
+    manufacturerDetails: STRYDO_MFR,
+    returnWindowDays: 7,
+  },
+  {
+    slug: 'strydo-urban-700c-road-bike',
+    title: 'Strydo Urban 700C 21-Speed Hybrid Road Bike with Alloy Frame',
+    category: 'sports',
+    brand: 'strydo',
+    seller: 'khelkitab',
+    review: 'sports',
+    isFeatured: true,
+    description: paragraphs(
+      `Fast enough for weekend 50 km rides and comfortable enough for the daily commute, the Strydo Urban is a lightweight
+       hybrid road bike with a 6061 alloy frame, 700C x 32 wheels and a 21-speed drivetrain with easy thumb shifters.`,
+      `Mechanical disc brakes give confident stopping in the rain, the semi-slick tyres roll quickly on tarmac while
+       handling broken roads, and the upright geometry keeps your back comfortable. Suitable for riders 5'5" to 6'0".`,
+      `Ships 85% assembled. Front wheel, handlebar and pedals attach in about 20 minutes; tools included.`,
+    ),
+    highlights: ['Lightweight 6061 alloy frame', '21-speed drivetrain with thumb shifters', 'Front and rear mechanical disc brakes', '700C x 32 semi-slick tyres', '85% pre-assembled, tools included'],
+    specifications: specs({ Product: { Frame: '6061 aluminium alloy, 18 inch', Gears: '21 speed', Brakes: 'Mechanical disc', Wheels: '700C x 32', 'Rider Height': "5'5\" – 6'0\"", Weight: '12.8 kg' } }),
+    variants: colourVariants({ sku: 'STR-URBAN700C', colours: [{ name: 'Matte Black', hex: '#1E1E1E', code: 'BLK' }, { name: 'Pearl White', hex: '#F2F2F0', code: 'WHT' }], pricePaise: rs(18999), mrpPaise: rs(27999), stock: [8, 6], weightGrams: 17000 }),
+    images: ['bike-black-road', 'bike-white-road', 'bike-white-studio'],
+    tags: ['cycle', 'road bike', 'hybrid bike', 'cycling'],
+    searchKeywords: ['cycle', 'bicycle', 'road bike', 'hybrid cycle', 'gear cycle', '21 speed cycle'],
+    warranty: 'Lifetime warranty on frame, 6 months on parts',
+    countryOfOrigin: 'India',
+    manufacturerDetails: STRYDO_MFR,
+    returnWindowDays: 7,
+  },
+
+  // ───────────────────────────── fitness ─────────────────────────────
+  {
+    slug: 'fitvana-anti-slip-yoga-mat',
+    title: 'Fitvana 6 mm Anti-Slip TPE Yoga Mat with Carry Strap',
+    category: 'fitness',
+    brand: 'fitvana',
+    seller: 'khelkitab',
+    review: 'fitness',
+    isFeatured: true,
+    description: paragraphs(
+      `A cushioned, grippy mat for yoga, pilates, stretching and home workouts. The 6 mm eco-friendly TPE foam protects
+       your knees and wrists, while the dual-layer textured surface grips the floor and your palms, even during sweaty
+       sessions.`,
+      `Alignment lines help you position your hands and feet correctly, and the mat is lightweight, odour-free and easy to
+       roll up with the included carry strap.`,
+    ),
+    highlights: ['6 mm cushioned eco-friendly TPE', 'Dual-layer anti-slip texture', 'Alignment lines for correct posture', 'Lightweight and odour-free', 'Carry strap included'],
+    specifications: specs({ Product: { Material: 'TPE', Thickness: '6 mm', Dimensions: '183 x 61 cm', Weight: '0.9 kg' } }),
+    variants: colourVariants({ sku: 'FV-YOGAMAT6', colours: [{ name: 'Teal', hex: '#14898C', code: 'TEAL' }, { name: 'Plum', hex: '#6B3E75', code: 'PLUM' }, { name: 'Charcoal', hex: '#33363B', code: 'CHR' }], pricePaise: rs(699), mrpPaise: rs(1499), stock: [60, 40, 45], weightGrams: 1100 }),
+    images: ['yoga-mats-rolled', 'yoga-mat-dark', 'yoga-silhouette'],
+    tags: ['yoga mat', 'fitness', 'home workout'],
+    searchKeywords: ['yoga mat', 'exercise mat', 'gym mat', 'anti slip mat', 'workout mat'],
+    warranty: null,
+    countryOfOrigin: 'India',
+    manufacturerDetails: FITVANA_MFR,
+    returnWindowDays: 7,
+  },
+  {
+    slug: 'fitvana-rubber-hex-dumbbells-pair',
+    title: 'Fitvana Rubber-Coated Hex Dumbbells (Pair) for Home Gym',
+    category: 'fitness',
+    brand: 'fitvana',
+    seller: 'khelkitab',
+    review: 'fitness',
+    description: paragraphs(
+      `Solid cast-iron hex dumbbells with a protective rubber coating that protects your floors and reduces noise. The
+       hexagonal heads stop them rolling away and make them stable for renegade rows and push-ups.`,
+      `Knurled chrome handles give a secure, comfortable grip. Sold as a pair in 2.5 kg, 5 kg and 7.5 kg options for
+       strength training, toning and rehab exercises.`,
+    ),
+    highlights: ['Cast iron with rubber coating', 'Hex shape: no rolling', 'Knurled chrome handle', 'Floor-friendly and quiet', 'Sold as a pair'],
+    specifications: specs({ Product: { Material: 'Cast iron, rubber coated', Handle: 'Knurled chrome steel', Shape: 'Hexagonal' } }),
+    variants: [
+      { sku: 'FV-HEXDB-2X2.5', title: '2.5 kg x 2', size: '2.5 kg x 2', pricePaise: rs(1199), mrpPaise: rs(1999), stock: 30, weightGrams: 5400 },
+      { sku: 'FV-HEXDB-2X5', title: '5 kg x 2', size: '5 kg x 2', pricePaise: rs(1999), mrpPaise: rs(3299), stock: 22, weightGrams: 10500 },
+      { sku: 'FV-HEXDB-2X7.5', title: '7.5 kg x 2', size: '7.5 kg x 2', pricePaise: rs(2899), mrpPaise: rs(4499), stock: 12, weightGrams: 15500 },
+    ],
+    images: ['dumbbells-hex', 'pushup-dumbbells', 'gym-dumbbell-rack'],
+    tags: ['dumbbells', 'home gym', 'strength training'],
+    searchKeywords: ['dumbbells', 'dumbbell set', 'hex dumbbells', 'home gym', '5 kg dumbbells'],
+    warranty: '1 year warranty',
+    countryOfOrigin: 'India',
+    manufacturerDetails: FITVANA_MFR,
+    returnWindowDays: 7,
+  },
+  {
+    slug: 'fitvana-resistance-band-skipping-kit',
+    title: 'Fitvana Home Workout Kit: 5 Resistance Bands, Skipping Rope and Door Anchor',
+    category: 'fitness',
+    brand: 'fitvana',
+    seller: 'khelkitab',
+    review: 'fitness',
+    description: paragraphs(
+      `A complete, portable gym in a pouch. Five colour-coded latex resistance tubes (10 to 50 lb) can be stacked for up to
+       150 lb of resistance, with cushioned handles, ankle straps and a door anchor for hundreds of exercises.`,
+      `An adjustable, tangle-free skipping rope with ball bearings adds cardio to your routine. Includes a printed workout
+       guide.`,
+    ),
+    highlights: ['5 stackable bands, up to 150 lb', 'Cushioned handles and ankle straps', 'Door anchor for full-body workouts', 'Adjustable ball-bearing skipping rope', 'Carry pouch and workout guide'],
+    specifications: specs({ Product: { 'Band Material': 'Natural latex', Resistance: '10, 20, 30, 40, 50 lb', Contents: '5 bands, 2 handles, 2 ankle straps, door anchor, skipping rope, pouch' } }),
+    variants: single('FV-BANDKIT', rs(599), rs(1299), 50, 700),
+    images: ['dumbbells-rope', 'workout-woman'],
+    tags: ['resistance bands', 'skipping rope', 'home workout'],
+    searchKeywords: ['resistance bands', 'workout bands', 'skipping rope', 'home workout kit', 'exercise bands'],
+    warranty: '6 months warranty',
+    countryOfOrigin: 'India',
+    manufacturerDetails: FITVANA_MFR,
+    returnWindowDays: 7,
+  },
+  {
+    slug: 'fitvana-leakproof-protein-shaker',
+    title: 'Fitvana Leak-Proof Protein Shaker Bottle with Mixing Ball, 700 ml',
+    category: 'fitness',
+    brand: 'fitvana',
+    seller: 'khelkitab',
+    review: 'fitness',
+    description: paragraphs(
+      `Smooth, lump-free shakes every time. The stainless-steel mixing ball whisks protein powder, oats and supplements in
+       seconds, and the screw-on lid with a flip cap seals tightly so nothing leaks in your gym bag.`,
+      `Made from BPA-free, odour-resistant copolyester with measurement markings up to 700 ml. Dishwasher safe.`,
+    ),
+    highlights: ['Stainless-steel mixing ball', 'Leak-proof screw lid with flip cap', 'BPA-free, odour resistant', 'Measurement markings', 'Dishwasher safe'],
+    specifications: specs({ Product: { Capacity: '700 ml', Material: 'BPA-free plastic', 'Dishwasher Safe': 'Yes' } }),
+    variants: single('FV-SHAKER700', rs(299), rs(599), 110, 200, { color: 'Aqua Blue', colorHex: '#2BB5C9', title: 'Aqua Blue' }),
+    images: ['shaker-blue', 'protein-scoop'],
+    tags: ['shaker', 'gym accessories', 'protein'],
+    searchKeywords: ['shaker bottle', 'protein shaker', 'gym bottle', 'gym shaker'],
+    warranty: null,
+    countryOfOrigin: 'India',
+    manufacturerDetails: FITVANA_MFR,
+    returnWindowDays: 7,
+  },
+
+  // ───────────────────────────── books (fictional titles, generated covers) ─────────────────────────────
+  {
+    slug: 'the-monsoon-ledger-meera-kulkarni',
+    title: 'The Monsoon Ledger: A Novel by Meera Kulkarni',
+    category: 'books',
+    brand: 'inkwell-press',
+    seller: 'khelkitab',
+    review: 'book',
+    isFeatured: true,
+    description: paragraphs(
+      `Pune, 1998. When accountant Sunanda Deshpande finds a ledger hidden under the floor of her late father's printing
+       press, its neat columns reveal a debt that no one in the family will talk about. As the monsoon floods the old city,
+       she follows the entries across three generations, from a Bombay textile mill to a village on the Konkan coast.`,
+      `Warm, wry and quietly devastating, The Monsoon Ledger is a novel about inheritance, the stories families keep, and
+       what we owe to the people who came before us. "A tender, beautifully observed debut." (The Inkwell Review)`,
+      `About the author: Meera Kulkarni is a fictional author created for the RSHUB demo store.`,
+    ),
+    highlights: ['Literary family saga set in Pune and the Konkan coast', '352 pages, English', 'Paperback and hardcover editions', 'Printed on acid-free paper', 'Ideal for book clubs: discussion guide included'],
+    specifications: specs({ Book: { Author: 'Meera Kulkarni', Publisher: 'Inkwell Press', Language: 'English', Pages: '352', Genre: 'Literary fiction' } }),
+    variants: [
+      { sku: 'INK-MONSOON-PB', title: 'Paperback', attributes: { format: 'Paperback' }, pricePaise: rs(299), mrpPaise: rs(399), stock: 55, weightGrams: 400 },
+      { sku: 'INK-MONSOON-HB', title: 'Hardcover', attributes: { format: 'Hardcover' }, pricePaise: rs(549), mrpPaise: rs(699), stock: 20, weightGrams: 650 },
+    ],
+    images: [{ kind: 'book-cover', title: 'The Monsoon Ledger', subtitle: 'A Novel', author: 'Meera Kulkarni', color: '#1E3A5F', accent: '#0B1D33' }, 'book-open-grass'],
+    tags: ['fiction', 'novel', 'indian authors'],
+    searchKeywords: ['the monsoon ledger', 'meera kulkarni', 'indian fiction', 'novel', 'books'],
+    warranty: null,
+    countryOfOrigin: 'India',
+    manufacturerDetails: INKWELL,
+    returnWindowDays: 7,
+  },
+  {
+    slug: 'code-your-way-up-arjun-nair',
+    title: 'Code Your Way Up: A Practical Guide to Software Careers in India by Arjun Nair',
+    category: 'books',
+    brand: 'inkwell-press',
+    seller: 'khelkitab',
+    review: 'book',
+    description: paragraphs(
+      `Whether you are a final-year student, a self-taught programmer or switching careers, this book shows you exactly
+       how to land and grow in a software job in India. It covers building a portfolio that recruiters notice, cracking
+       data-structure interviews, negotiating offers and moving from developer to tech lead.`,
+      `Packed with real interview questions, salary benchmarks, sample resumes and 30-day study plans, it is the
+       mentor-in-a-book that the author wishes he had at the start.`,
+      `About the author: Arjun Nair is a fictional author created for the RSHUB demo store.`,
+    ),
+    highlights: ['Portfolio, resume and interview preparation', '120+ real interview questions with solutions', '30-day and 90-day study plans', 'Offer negotiation and career growth', '288 pages, English'],
+    specifications: specs({ Book: { Author: 'Arjun Nair', Publisher: 'Inkwell Press', Language: 'English', Pages: '288', Genre: 'Careers / technology', Format: 'Paperback' } }),
+    variants: single('INK-CODEUP-PB', rs(449), rs(599), 60, 450, { title: 'Paperback', attributes: { format: 'Paperback' } }),
+    images: [{ kind: 'book-cover', title: 'Code Your Way Up', subtitle: 'A practical guide to software careers in India', author: 'Arjun Nair', color: '#0F766E', accent: '#064E3B' }, 'books-stack-colour'],
+    tags: ['careers', 'programming', 'non-fiction'],
+    searchKeywords: ['code your way up', 'arjun nair', 'programming book', 'interview preparation', 'software jobs'],
+    warranty: null,
+    countryOfOrigin: 'India',
+    manufacturerDetails: INKWELL,
+    returnWindowDays: 7,
+  },
+  {
+    slug: 'the-spice-route-kitchen-farah-siddiqui',
+    title: 'The Spice Route Kitchen: 75 Home-Style Recipes from Coast to Coast by Farah Siddiqui',
+    category: 'books',
+    brand: 'inkwell-press',
+    seller: 'khelkitab',
+    review: 'book',
+    description: paragraphs(
+      `From Malabar fish curry and Awadhi yakhni pulao to Parsi lagan nu custard, The Spice Route Kitchen collects 75
+       treasured recipes from home kitchens across India. Each recipe is tested in an ordinary home kitchen, with
+       ingredients you can buy at your local market and clear step-by-step photographs.`,
+      `Stories from the cooks who shared their recipes, spice-blend basics and weekly meal plans make this a cookbook you
+       will both cook from and read for pleasure. A beautiful hardcover gift.`,
+      `About the author: Farah Siddiqui is a fictional author created for the RSHUB demo store.`,
+    ),
+    highlights: ['75 tested home-style recipes', 'Step-by-step photographs', 'Regional recipes from across India', 'Spice blends and weekly meal plans', 'Hardcover, 256 full-colour pages'],
+    specifications: specs({ Book: { Author: 'Farah Siddiqui', Publisher: 'Inkwell Press', Language: 'English', Pages: '256 (full colour)', Genre: 'Cookery', Format: 'Hardcover' } }),
+    variants: single('INK-SPICEROUTE-HB', rs(799), rs(999), 30, 1100, { title: 'Hardcover', attributes: { format: 'Hardcover' } }),
+    images: [{ kind: 'book-cover', title: 'The Spice Route Kitchen', subtitle: '75 home-style recipes from coast to coast', author: 'Farah Siddiqui', color: '#B45309', accent: '#7C2D12' }, 'book-open-stack'],
+    tags: ['cookbook', 'indian recipes', 'gift'],
+    searchKeywords: ['cookbook', 'indian cookbook', 'recipe book', 'farah siddiqui', 'spice route kitchen'],
+    warranty: null,
+    countryOfOrigin: 'India',
+    manufacturerDetails: INKWELL,
+    returnWindowDays: 7,
+  },
+  {
+    slug: 'little-explorers-western-ghats-kavya-rao',
+    title: 'Little Explorers: Stories from the Western Ghats by Kavya Rao (Ages 6–10)',
+    category: 'books',
+    brand: 'inkwell-press',
+    seller: 'khelkitab',
+    review: 'book',
+    description: paragraphs(
+      `Join Mira and her grandfather on twelve adventures through the forests, rivers and hills of the Western Ghats.
+       Children meet a lion-tailed macaque who loves jackfruit, help a hornbill family find a new home and learn why the
+       monsoon matters to every living thing.`,
+      `Gentle stories, full-colour illustrations and "Explorer Notes" with real facts about nature make it perfect for
+       bedtime reading and curious young readers aged 6 to 10.`,
+      `About the author: Kavya Rao is a fictional author created for the RSHUB demo store.`,
+    ),
+    highlights: ['12 illustrated nature adventures', 'Explorer Notes with real nature facts', 'For ages 6–10', 'Full-colour illustrations', '96 pages, paperback'],
+    specifications: specs({ Book: { Author: 'Kavya Rao', Publisher: 'Inkwell Press', Language: 'English', Pages: '96', 'Reading Age': '6–10 years', Format: 'Paperback' } }),
+    variants: single('INK-EXPLORERS-PB', rs(249), rs(350), 70, 300, { title: 'Paperback', attributes: { format: 'Paperback' } }),
+    images: [{ kind: 'book-cover', title: 'Little Explorers', subtitle: 'Stories from the Western Ghats', author: 'Kavya Rao', color: '#15803D', accent: '#14532D' }, 'books-shelf'],
+    tags: ['children books', 'nature', 'illustrated'],
+    searchKeywords: ['children story book', 'kids books', 'little explorers', 'kavya rao', 'bedtime stories'],
+    warranty: null,
+    countryOfOrigin: 'India',
+    manufacturerDetails: INKWELL,
+    returnWindowDays: 7,
+  },
+
+  // ───────────────────────────── toys ─────────────────────────────
+  {
+    slug: 'tinker-tots-wooden-train-set',
+    title: 'Tinker Tots Wooden Train Set with Tracks and Station, 32 Pieces (Ages 3+)',
+    category: 'toys',
+    brand: 'tinker-tots',
+    seller: 'khelkitab',
+    review: 'toy',
+    isFeatured: true,
+    description: paragraphs(
+      `A classic wooden train set made by craftspeople in Channapatna, Karnataka. Children build their own layout with
+       curved and straight tracks, a bridge, a station and signals, then send the magnetic-coupled engine and carriages
+       round and round.`,
+      `Every piece is made from sustainably sourced wood and finished with non-toxic, lacquer-based colours that are safe
+       for little hands. Building layouts develops fine-motor skills, spatial thinking and storytelling.`,
+    ),
+    highlights: ['32 pieces: tracks, bridge, station, engine and carriages', 'Handcrafted in Channapatna', 'Non-toxic, child-safe colours', 'Magnetic couplings', 'Develops motor and spatial skills'],
+    specifications: specs({ Product: { Material: 'Wood', Pieces: '32', 'Age Group': '3 years and above', Safety: 'Non-toxic paint, rounded edges' } }),
+    variants: single('TT-TRAINSET32', rs(1299), rs(2499), 24, 2000),
+    images: ['train-wooden', 'kid-playing-toys'],
+    tags: ['wooden toys', 'train set', 'educational toys'],
+    searchKeywords: ['wooden train set', 'train toy', 'wooden toys', 'channapatna toys', 'toys for 3 year old'],
+    warranty: null,
+    countryOfOrigin: 'India',
+    manufacturerDetails: TINKER_MFR,
+    returnWindowDays: 7,
+  },
+  {
+    slug: 'tinker-tots-cuddly-teddy-bear',
+    title: 'Tinker Tots Huggable Soft Teddy Bear',
+    category: 'toys',
+    brand: 'tinker-tots',
+    seller: 'khelkitab',
+    review: 'toy',
+    description: paragraphs(
+      `Super-soft, huggable and made to be loved for years. This classic teddy is filled with hypoallergenic polyester
+       fibre and has securely embroidered eyes and nose, so there are no small parts to come loose.`,
+      `Available in 30 cm (perfect for toddlers) and 60 cm (ideal as a gift and cuddle buddy). Surface-washable.`,
+    ),
+    highlights: ['Ultra-soft plush fabric', 'Hypoallergenic fibre filling', 'Embroidered eyes and nose: no small parts', '30 cm and 60 cm sizes', 'Ideal birthday and Valentine gift'],
+    specifications: specs({ Product: { Material: 'Polyester plush', Filling: 'Hypoallergenic polyester fibre', 'Age Group': '0 years and above (30 cm), 3 years and above (60 cm)' } }),
+    variants: [
+      { sku: 'TT-TEDDY-30', title: '30 cm', size: '30 cm', pricePaise: rs(499), mrpPaise: rs(899), stock: 45, weightGrams: 300 },
+      { sku: 'TT-TEDDY-60', title: '60 cm', size: '60 cm', pricePaise: rs(999), mrpPaise: rs(1799), stock: 25, weightGrams: 800 },
+    ],
+    images: ['teddy-closeup', 'teddy-basket', 'teddy-goggles'],
+    tags: ['teddy bear', 'soft toy', 'gift'],
+    searchKeywords: ['teddy bear', 'soft toy', 'big teddy', 'plush toy', 'gift for girlfriend'],
+    warranty: null,
+    countryOfOrigin: 'India',
+    manufacturerDetails: TINKER_MFR,
+    returnWindowDays: 7,
+  },
+  {
+    slug: 'tinker-tots-chess-ludo-2-in-1',
+    title: 'Tinker Tots 2-in-1 Wooden Chess and Ludo Board Game Set',
+    category: 'toys',
+    brand: 'tinker-tots',
+    seller: 'khelkitab',
+    review: 'toy',
+    description: paragraphs(
+      `Two family favourites in one folding wooden box. One side is a polished chess board with hand-turned wooden pieces
+       and the other is a bright ludo board with counters and dice. The box folds shut to store every piece neatly.`,
+      `Perfect for family game nights, long train journeys and teaching children strategy and turn-taking.`,
+    ),
+    highlights: ['Chess and ludo in one folding box', 'Hand-turned wooden chess pieces', 'Ludo counters and 2 dice included', 'Compact storage', 'For ages 5 and above'],
+    specifications: specs({ Product: { Material: 'Wood', 'Board Size': '30 x 30 cm', Players: 'Chess 2, Ludo 2–4', 'Age Group': '5 years and above' } }),
+    variants: single('TT-CHESSLUDO', rs(599), rs(999), 36, 1100),
+    images: ['chess-pieces', 'ludo-board'],
+    tags: ['board game', 'chess', 'ludo', 'family game'],
+    searchKeywords: ['chess board', 'ludo', 'board games', 'wooden chess', 'family games'],
+    warranty: null,
+    countryOfOrigin: 'India',
+    manufacturerDetails: TINKER_MFR,
+    returnWindowDays: 7,
+  },
+  {
+    slug: 'tinker-tots-building-bricks-500',
+    title: 'Tinker Tots Classic Building Bricks, 500 Pieces with Storage Tub',
+    category: 'toys',
+    brand: 'tinker-tots',
+    seller: 'khelkitab',
+    review: 'toy',
+    description: paragraphs(
+      `Five hundred colourful interlocking bricks in 30 shapes and 12 colours, plus wheels, windows and a base plate.
+       Children can follow the idea booklet to build houses, cars and animals, or invent their own creations.`,
+      `The bricks are made from food-grade, BPA-free ABS and are compatible with most major brick brands. Everything packs
+       away into a sturdy storage tub with a lid.`,
+    ),
+    highlights: ['500 bricks in 30 shapes, 12 colours', 'Includes wheels, windows and base plate', 'Food-grade, BPA-free ABS', 'Idea booklet included', 'Storage tub with lid'],
+    specifications: specs({ Product: { Material: 'ABS plastic', Pieces: '500', 'Age Group': '4 years and above' } }),
+    variants: single('TT-BRICKS500', rs(899), rs(1799), 0, 1500),
+    images: ['bricks-colour', 'toys-flatlay'],
+    tags: ['building blocks', 'construction toys', 'stem'],
+    searchKeywords: ['building blocks', 'bricks toy', 'construction toys', 'blocks for kids', 'stem toys'],
+    warranty: null,
+    countryOfOrigin: 'India',
+    manufacturerDetails: TINKER_MFR,
+    returnWindowDays: 7,
+  },
+
+  // ───────────────────────────── automotive ─────────────────────────────
+  {
+    slug: 'roadpal-magnetic-car-phone-mount',
+    title: 'RoadPal Magnetic Car Phone Mount for Dashboard and AC Vent',
+    category: 'automotive',
+    brand: 'roadpal',
+    seller: 'gadgetgully',
+    review: 'auto',
+    description: paragraphs(
+      `Keep navigation in view and your hands on the wheel. Six strong N52 magnets hold phones up to 6.9 inches securely
+       over Indian speed breakers and potholes, and the 360-degree ball joint lets you switch between portrait and
+       landscape.`,
+      `Mount it on the dashboard with the reusable gel pad or clip it to an AC vent. Two thin metal plates are included
+       for phones and cases.`,
+    ),
+    highlights: ['6 strong N52 magnets', '360° rotation', 'Dashboard gel pad and AC vent clip', 'Fits phones up to 6.9"', 'Metal plates included'],
+    specifications: specs({ Product: { Mounting: 'Dashboard / AC vent', Material: 'Aluminium alloy, silicone', Compatibility: 'Phones 4.7"–6.9"' } }),
+    variants: single('RP-MAGMOUNT', rs(499), rs(1199), 80, 250),
+    images: ['car-phone-mount', 'car-steering'],
+    tags: ['car accessories', 'phone holder', 'car mount'],
+    searchKeywords: ['car mobile holder', 'phone stand for car', 'magnetic car mount', 'car accessories'],
+    warranty: '6 months warranty',
+    countryOfOrigin: 'India',
+    manufacturerDetails: ROADPAL_MFR,
+    returnWindowDays: 7,
+  },
+  {
+    slug: 'roadpal-car-care-wash-wax-kit',
+    title: 'RoadPal Car Care Kit: Foam Shampoo, Liquid Wax and Microfibre Cloths',
+    category: 'automotive',
+    brand: 'roadpal',
+    seller: 'gadgetgully',
+    review: 'auto',
+    description: paragraphs(
+      `Give your car a showroom shine at home. The pH-neutral foam shampoo lifts dust and road grime without stripping wax,
+       and the carnauba-blend liquid wax adds a deep, glossy, water-beading finish that lasts for weeks.`,
+      `The kit includes 500 ml shampoo, 250 ml wax, a microfibre wash mitt and three plush 350 GSM microfibre cloths that
+       will not scratch your paint.`,
+    ),
+    highlights: ['pH-neutral foam shampoo (500 ml)', 'Carnauba-blend liquid wax (250 ml)', 'Microfibre wash mitt', '3 x 350 GSM microfibre cloths', 'Safe on all paints'],
+    specifications: specs({ Product: { Contents: 'Shampoo 500 ml, wax 250 ml, wash mitt, 3 microfibre cloths', 'Suitable For': 'Cars and bikes' } }),
+    variants: single('RP-CARCAREKIT', rs(899), rs(1599), 44, 1200),
+    images: ['car-wash-foam', 'car-wash-spray'],
+    tags: ['car care', 'car wash', 'wax'],
+    searchKeywords: ['car wash kit', 'car shampoo', 'car wax', 'car cleaning kit', 'microfibre cloth'],
+    warranty: null,
+    countryOfOrigin: 'India',
+    manufacturerDetails: ROADPAL_MFR,
+    returnWindowDays: 7,
+  },
+  {
+    slug: 'roadpal-digital-tyre-inflator',
+    title: 'RoadPal Portable Digital Tyre Inflator, 150 PSI with Auto Cut-Off',
+    category: 'automotive',
+    brand: 'roadpal',
+    seller: 'gadgetgully',
+    review: 'auto',
+    isFeatured: true,
+    description: paragraphs(
+      `Never get stranded with a flat tyre. Set your target pressure on the digital display and the RoadPal inflator fills
+       the tyre and switches off automatically, inflating a car tyre from 25 to 35 PSI in about four minutes.`,
+      `It plugs into your car's 12 V socket, has a built-in LED torch for night emergencies and comes with nozzles for
+       cycles, balls and air mattresses. Compact enough to live in your boot.`,
+    ),
+    highlights: ['Up to 150 PSI with digital display', 'Auto cut-off at preset pressure', 'Runs on the car 12 V socket', 'Built-in LED emergency light', 'Nozzles for cycles, balls and mattresses'],
+    specifications: specs({ Product: { 'Max Pressure': '150 PSI', Power: '12 V DC, 120 W', 'Cable Length': '3 m', Display: 'Digital, PSI/BAR/KPA' } }),
+    variants: single('RP-INFLATOR150', rs(2199), rs(3999), 28, 1300),
+    images: ['tyres-stack', 'car-repair'],
+    tags: ['tyre inflator', 'car accessories', 'emergency'],
+    searchKeywords: ['tyre inflator', 'air pump for car', 'portable air compressor', 'car tyre pump'],
+    warranty: '1 year warranty',
+    countryOfOrigin: 'India',
+    manufacturerDetails: ROADPAL_MFR,
+    returnWindowDays: 7,
+  },
+  {
+    slug: 'roadpal-isi-full-face-helmet',
+    title: 'RoadPal ISI-Certified Full-Face Motorcycle Helmet with Clear Visor',
+    category: 'automotive',
+    brand: 'roadpal',
+    seller: 'gadgetgully',
+    review: 'auto',
+    description: paragraphs(
+      `Ride safe every day. This full-face helmet has a tough ABS shell and a multi-density EPS liner that absorbs impact,
+       and meets the ISI (IS 4151) standard required for two-wheeler riders in India.`,
+      `The anti-scratch clear visor opens in multiple positions, front and rear vents keep air flowing in summer, and the
+       removable, washable inner padding stays fresh. A quick-release buckle makes it easy to put on and take off.`,
+    ),
+    highlights: ['ISI certified (IS 4151)', 'ABS shell with multi-density EPS liner', 'Anti-scratch clear visor', 'Front and rear ventilation', 'Removable, washable padding'],
+    specifications: specs({ Product: { Shell: 'ABS', Liner: 'Multi-density EPS', Certification: 'ISI (IS 4151)', Weight: '1,350 g', Closure: 'Quick-release buckle' } }),
+    variants: [
+      { sku: 'RP-HELMET-M', title: 'M (57–58 cm)', size: 'M', color: 'Matte Black', colorHex: '#1C1C1C', pricePaise: rs(1799), mrpPaise: rs(2999), stock: 14, weightGrams: 1800 },
+      { sku: 'RP-HELMET-L', title: 'L (59–60 cm)', size: 'L', color: 'Matte Black', colorHex: '#1C1C1C', pricePaise: rs(1799), mrpPaise: rs(2999), stock: 18, weightGrams: 1800 },
+      { sku: 'RP-HELMET-XL', title: 'XL (61–62 cm)', size: 'XL', color: 'Matte Black', colorHex: '#1C1C1C', pricePaise: rs(1799), mrpPaise: rs(2999), stock: 8, weightGrams: 1800 },
+    ],
+    images: ['motorbike-rider'],
+    tags: ['helmet', 'bike accessories', 'safety'],
+    searchKeywords: ['helmet', 'full face helmet', 'isi helmet', 'bike helmet', 'motorcycle helmet'],
+    warranty: '6 months warranty on shell and visor',
+    countryOfOrigin: 'India',
+    manufacturerDetails: ROADPAL_MFR,
+    returnWindowDays: 7,
+  },
+];

@@ -1,0 +1,120 @@
+@import "tailwindcss";
+
+/* ── RSHUB design tokens (mirror packages/shared/src/brand.ts) ─────────────── */
+@theme {
+  --color-brand-50: #eef3ff;
+  --color-brand-100: #dbe5ff;
+  --color-brand-200: #bccfff;
+  --color-brand-300: #8eaefc;
+  --color-brand-400: #5b84f2;
+  --color-brand-500: #3563e6;
+  --color-brand-600: #1e4dd8; /* Royal Blue */
+  --color-brand-700: #1538a8;
+  --color-brand-800: #142f85;
+  --color-brand-900: #142a6b;
+
+  --color-accent-50: #fff4ec;
+  --color-accent-100: #ffe5d2;
+  --color-accent-200: #ffc8a3;
+  --color-accent-300: #ffa66b;
+  --color-accent-400: #ff8a3d;
+  --color-accent-500: #ff7a1a; /* Vibrant Orange */
+  --color-accent-600: #e5600a;
+  --color-accent-700: #bd4a08;
+  --color-accent-800: #963c0e;
+  --color-accent-900: #79340f;
+
+  --color-navy-500: #2a3c6b;
+  --color-navy-600: #1d2d58;
+  --color-navy-700: #16264f;
+  --color-navy-800: #0f1d40;
+  --color-navy-900: #0a1633; /* Dark Navy */
+  --color-navy-950: #060e22;
+
+  --color-success-500: #12a150;
+  --color-success-50: #e8f8ef;
+  --color-warning-500: #f5a524;
+  --color-warning-50: #fff7e6;
+  --color-danger-500: #e5484d;
+  --color-danger-50: #fdecec;
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: var(--font-jakarta), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+
+  --radius-xl: 0.875rem;
+  --radius-2xl: 1.25rem;
+  --radius-3xl: 1.75rem;
+
+  --shadow-card: 0 1px 2px rgb(10 22 51 / 0.04), 0 4px 16px -4px rgb(10 22 51 / 0.08);
+  --shadow-card-hover: 0 2px 4px rgb(10 22 51 / 0.05), 0 16px 32px -12px rgb(10 22 51 / 0.18);
+  --shadow-pop: 0 12px 40px -12px rgb(10 22 51 / 0.28);
+
+  --animate-shimmer: shimmer 1.6s linear infinite;
+  --animate-fade-in: fade-in 0.35s ease-out both;
+  --animate-slide-up: slide-up 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+  --animate-pop: pop 0.25s ease-out both;
+
+  @keyframes shimmer {
+    0% { background-position: -400px 0; }
+    100% { background-position: 400px 0; }
+  }
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes slide-up {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes pop {
+    0% { transform: scale(0.9); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    @apply bg-white font-sans text-navy-900 antialiased;
+  }
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+    letter-spacing: -0.015em;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-brand-600;
+  }
+  ::selection {
+    @apply bg-brand-100 text-navy-900;
+  }
+}
+
+@layer utilities {
+  .skeleton {
+    background: linear-gradient(90deg, #eef1f6 0px, #f7f8fb 120px, #eef1f6 240px);
+    background-size: 800px 100%;
+    animation: var(--animate-shimmer);
+  }
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .container-page {
+    @apply mx-auto w-full max-w-[1320px] px-4 sm:px-6 lg:px-8;
+  }
+  .text-balance {
+    text-wrap: balance;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
