@@ -1,0 +1,48 @@
+{
+  "name": "@rshub/web",
+  "version": "1.0.0",
+  "private": true,
+  "description": "RSHUB website — storefront, RSHUB Admin (/admin) and RSHUB Seller (/seller)",
+  "scripts": {
+    "dev": "next dev -p 3000",
+    "build": "next build",
+    "start": "next start -p 3000",
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "e2e": "playwright test"
+  },
+  "dependencies": {
+    "@hookform/resolvers": "^7.0.27",
+    "@rshub/shared": "workspace:*",
+    "@tanstack/react-query": "^5.108.9",
+    "clsx": "^2.1.1",
+    "embla-carousel-react": "^8.6.0",
+    "lucide-react": "^1.96.0",
+    "next": "16.5.3",
+    "radix-ui": "^1.9.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-hook-form": "^7.94.0",
+    "recharts": "^3.11.3",
+    "sonner": "^2.0.8",
+    "tailwind-merge": "^3.7.3",
+    "zod": "^4.3.5"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@tailwindcss/turbopack": "4.3.3",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/react": "^16.3.3",
+    "@types/node": "^24.0.0",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@vitejs/plugin-react": "^6.4.0",
+    "eslint": "^10",
+    "eslint-config-next": "16.5.3",
+    "jsdom": "^31.3.0",
+    "tailwindcss": "4.3.3",
+    "typescript": "^5",
+    "vitest": "^5.1.2"
+  }
+}

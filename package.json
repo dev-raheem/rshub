@@ -1,0 +1,24 @@
+{
+  "name": "rshub",
+  "version": "1.0.0",
+  "private": true,
+  "description": "RSHUB — Har Zaroorat, Ek Hi Hub! India's multi-vendor e-commerce marketplace",
+  "packageManager": "pnpm@12.29.0",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "build:shared": "pnpm --filter @rshub/shared build",
+    "dev": "pnpm build:shared && pnpm --parallel --filter @rshub/api --filter @rshub/web dev",
+    "dev:api": "pnpm build:shared && pnpm --filter @rshub/api dev",
+    "dev:web": "pnpm build:shared && pnpm --filter @rshub/web dev",
+    "dev:mobile": "pnpm build:shared && pnpm --filter @rshub/mobile start",
+    "build": "pnpm build:shared && pnpm --filter @rshub/api --filter @rshub/web build",
+    "test": "pnpm build:shared && pnpm --filter @rshub/shared test && pnpm --filter @rshub/api test && pnpm --filter @rshub/api test:e2e",
+    "typecheck": "pnpm build:shared && pnpm -r --if-present typecheck",
+    "db:migrate": "pnpm --filter @rshub/api db:migrate",
+    "db:deploy": "pnpm --filter @rshub/api db:deploy",
+    "db:seed": "pnpm --filter @rshub/api db:seed",
+    "db:reset": "pnpm --filter @rshub/api db:reset"
+  }
+}

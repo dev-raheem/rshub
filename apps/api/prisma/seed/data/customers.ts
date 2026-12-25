@@ -1,0 +1,65 @@
+import type { SeedCustomer } from './types.js';
+
+/** The demo shopper (log in as demo@rshub.local). Home address in MH, office in KA. */
+export const DEMO_CUSTOMER: SeedCustomer = {
+  email: 'demo@rshub.local',
+  name: 'Priya Verma',
+  phone: '+919000000201',
+  joinedDaysAgo: 75,
+  addresses: [
+    {
+      name: 'Priya Verma',
+      phone: '+919000000201',
+      line1: 'Flat 1203, Tower B, Sunrise Residency',
+      line2: 'Kalyan-Shil Road',
+      landmark: 'Near Palava Circle',
+      city: 'Thane',
+      state: 'MH',
+      pincode: '421204',
+      type: 'HOME',
+    },
+    {
+      name: 'Priya Verma',
+      phone: '+919000000201',
+      line1: '5th Floor, Orion Tech Park',
+      line2: 'Marathahalli-Sarjapur Outer Ring Road',
+      landmark: 'Opposite Kadubeesanahalli Lake',
+      city: 'Bengaluru',
+      state: 'KA',
+      pincode: '560103',
+      type: 'WORK',
+    },
+  ],
+};
+
+/** Additional shoppers so seller dashboards, analytics and reviews have realistic volume. */
+export const EXTRA_CUSTOMERS: SeedCustomer[] = [
+  { email: 'customer1@rshub.local', name: 'Arjun Iyer', phone: '+919000000211', joinedDaysAgo: 70,
+    addresses: [{ name: 'Arjun Iyer', phone: '+919000000211', line1: '12, 4th Cross, Indiranagar', city: 'Bengaluru', state: 'KA', pincode: '560038', type: 'HOME' }] },
+  { email: 'customer2@rshub.local', name: 'Sneha Kulkarni', phone: '+919000000212', joinedDaysAgo: 68,
+    addresses: [{ name: 'Sneha Kulkarni', phone: '+919000000212', line1: 'B-7, Sahakar Nagar', line2: 'Parvati', city: 'Pune', state: 'MH', pincode: '411009', type: 'HOME' }] },
+  { email: 'customer3@rshub.local', name: 'Mohammed Faizan', phone: '+919000000213', joinedDaysAgo: 66,
+    addresses: [{ name: 'Mohammed Faizan', phone: '+919000000213', line1: '22-B, Banjara Hills Road No. 3', city: 'Hyderabad', state: 'TG', pincode: '500034', type: 'HOME' }] },
+  { email: 'customer4@rshub.local', name: 'Ishita Banerjee', phone: '+919000000214', joinedDaysAgo: 64,
+    addresses: [{ name: 'Ishita Banerjee', phone: '+919000000214', line1: '47/2, Lake Gardens', city: 'Kolkata', state: 'WB', pincode: '700045', type: 'HOME' }] },
+  { email: 'customer5@rshub.local', name: 'Gurpreet Singh', phone: '+919000000215', joinedDaysAgo: 63,
+    addresses: [{ name: 'Gurpreet Singh', phone: '+919000000215', line1: 'House 118, Model Town Extension', city: 'Ludhiana', state: 'PB', pincode: '141002', type: 'HOME' }] },
+  { email: 'customer6@rshub.local', name: 'Meenakshi Pillai', phone: '+919000000216', joinedDaysAgo: 62,
+    addresses: [{ name: 'Meenakshi Pillai', phone: '+919000000216', line1: 'TC 24/1180, Vazhuthacaud', city: 'Thiruvananthapuram', state: 'KL', pincode: '695014', type: 'HOME' }] },
+  { email: 'customer7@rshub.local', name: 'Rahul Agarwal', phone: '+919000000217', joinedDaysAgo: 61,
+    addresses: [{ name: 'Rahul Agarwal', phone: '+919000000217', line1: 'C-56, Vaishali Nagar', city: 'Jaipur', state: 'RJ', pincode: '302021', type: 'HOME' }] },
+  { email: 'customer8@rshub.local', name: 'Divya Krishnan', phone: '+919000000218', joinedDaysAgo: 60,
+    addresses: [{ name: 'Divya Krishnan', phone: '+919000000218', line1: '9, Second Avenue, Besant Nagar', city: 'Chennai', state: 'TN', pincode: '600090', type: 'HOME' }] },
+  { email: 'customer9@rshub.local', name: 'Aditya Joshi', phone: '+919000000219', joinedDaysAgo: 60,
+    addresses: [{ name: 'Aditya Joshi', phone: '+919000000219', line1: 'D-402, Satellite Heights', line2: 'Satellite', city: 'Ahmedabad', state: 'GJ', pincode: '380015', type: 'HOME' }] },
+  { email: 'customer10@rshub.local', name: 'Neha Saxena', phone: '+919000000220', joinedDaysAgo: 59,
+    addresses: [{ name: 'Neha Saxena', phone: '+919000000220', line1: '3/118, Vibhuti Khand, Gomti Nagar', city: 'Lucknow', state: 'UP', pincode: '226010', type: 'HOME' }] },
+  { email: 'customer11@rshub.local', name: 'Vikram Choudhary', phone: '+919000000221', joinedDaysAgo: 58,
+    addresses: [{ name: 'Vikram Choudhary', phone: '+919000000221', line1: 'A-23, Lajpat Nagar II', city: 'New Delhi', state: 'DL', pincode: '110024', type: 'HOME' }] },
+  { email: 'customer12@rshub.local', name: 'Pooja Deshmukh', phone: '+919000000222', joinedDaysAgo: 58,
+    addresses: [{ name: 'Pooja Deshmukh', phone: '+919000000222', line1: '15, Shivaji Nagar', city: 'Nagpur', state: 'MH', pincode: '440010', type: 'HOME' }] },
+  { email: 'customer13@rshub.local', name: 'Siddharth Bose', phone: '+919000000223', joinedDaysAgo: 57,
+    addresses: [{ name: 'Siddharth Bose', phone: '+919000000223', line1: '61, Sector 15', city: 'Gurugram', state: 'HR', pincode: '122001', type: 'HOME' }] },
+  { email: 'customer14@rshub.local', name: 'Kavya Reddy', phone: '+919000000224', joinedDaysAgo: 56,
+    addresses: [{ name: 'Kavya Reddy', phone: '+919000000224', line1: 'Plot 88, Madhapur', city: 'Hyderabad', state: 'TG', pincode: '500081', type: 'HOME' }] },
+];
