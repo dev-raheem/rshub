@@ -30,7 +30,7 @@ export default function TicketScreen() {
 function Ticket() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const qc = useQueryClient();
-  const q = useQuery({ queryKey: qk.ticket(id), queryFn: () => api.get<SupportTicketDetail>(`/support/tickets/${id}`), refetchInterval: 30_000 });
+  const q = useQuery({ queryKey: qk.ticket(id), queryFn: () => api.get<SupportTicketDetail>(`/support/tickets/${encodeURIComponent(id)}`), refetchInterval: 30_000 });
   const [body, setBody] = useState('');
   const [error, setError] = useState<string | null>(null);
   const reply = useMutation({

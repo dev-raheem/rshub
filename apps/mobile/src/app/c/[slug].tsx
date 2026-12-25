@@ -11,7 +11,7 @@ import { colors, radii, spacing } from '@/lib/theme';
 
 export default function CategoryScreen() {
   const { slug } = useLocalSearchParams<{ slug: string }>();
-  const cat = useQuery({ queryKey: qk.category(slug), queryFn: () => api.get<CategoryDetail>(`/categories/${slug}`) });
+  const cat = useQuery({ queryKey: qk.category(slug), queryFn: () => api.get<CategoryDetail>(`/categories/${encodeURIComponent(slug)}`) });
   const children = cat.data?.children ?? [];
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>

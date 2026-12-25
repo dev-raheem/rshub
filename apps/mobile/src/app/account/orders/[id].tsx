@@ -36,7 +36,7 @@ export default function OrderDetailScreen() {
 function Detail() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const qc = useQueryClient();
-  const q = useQuery({ queryKey: qk.order(id), queryFn: () => api.get<OrderDetail>(`/orders/${id}`) });
+  const q = useQuery({ queryKey: qk.order(id), queryFn: () => api.get<OrderDetail>(`/orders/${encodeURIComponent(id)}`) });
   const [cancelOpen, setCancelOpen] = useState(false);
   const [now] = useState(Date.now);
 
@@ -164,7 +164,7 @@ function Detail() {
         <Divider style={{ marginVertical: spacing.sm }} />
         <SumRow label="Total" value={formatINR(o.summary.totalPaise)} bold />
         <Text variant="small" color={colors.textMuted} style={{ marginTop: spacing.xs }}>
-          {o.paymentMethod === 'COD' ? 'Cash on Delivery' : 'Paid online via Razorpay'} · {o.paymentStatus.replace(/_/g, ' ').toLowerCase()}
+          {o.paymentMethod === 'COD' ? 'Cash on Delivery' : 'Online payment (Razorpay)'} · {o.paymentStatus.replace(/_/g, ' ').toLowerCase()}
         </Text>
       </Card>
 

@@ -1,7 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
+import { Alert } from 'react-native';
 
-import { api } from '@/lib/api';
+import { api, errorMessage } from '@/lib/api';
 import { haptic } from '@/lib/haptics';
 import { qk } from '@/lib/query-keys';
 import { useAuth } from '@/providers/auth';
@@ -35,9 +36,10 @@ export function useToggleWishlist() {
       qc.setQueryData(qk.wishlistIds, { productIds: [...ids] });
       return { prev };
     },
-    onError: (_e, _v, ctx) => {
+    onError: (e, _v, ctx) => {
       if (ctx?.prev) qc.setQueryData(qk.wishlistIds, ctx.prev);
       haptic.error();
+      Alert.alert('Wishlist not updated', errorMessage(e));
     },
     onSettled: () => {
       void qc.invalidateQueries({ queryKey: qk.wishlist });

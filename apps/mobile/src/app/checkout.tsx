@@ -85,18 +85,26 @@ function Checkout() {
       }
     } catch (e) {
       haptic.error();
-      if (e instanceof ApiError && !e.isNetwork) idempotencyKey.current = uuidv4(); // definitive rejection: no order exists
+      // Only a 4xx is a definitive rejection (no order exists). On a network error or 5xx the order may
+      // have been created, so keep the key: a retry then replays the same order instead of creating a second.
+      if (e instanceof ApiError && e.status >= 400 && e.status < 500) idempotencyKey.current = uuidv4();
       if (e instanceof ApiError && e.code === 'PRICE_CHANGED') {
         await quote.refetch();
         setError('Prices in your cart changed since you last looked. Please review the new total and place the order again.');
       } else if (e instanceof ApiError && e.code === 'OUT_OF_STOCK') {
         void qc.invalidateQueries({ queryKey: qk.cart });
-        setError(`${e.message} Go back to your cart to update it.`);
+        const lines = (e.details as { lines?: { title: string; availableQty: number }[] } | undefined)?.lines ?? [];
+        const detail = lines.map((l) => `${l.title} (${l.availableQty ? `only ${l.availableQty} left` : 'out of stock'})`).join(', ');
+        setError(`${detail ? `${detail}. ` : `${e.message} `}Go back to your cart to update it.`);
+      } else if (e instanceof ApiError && e.code === 'CART_CHANGED') {
+        void qc.invalidateQueries({ queryKey: qk.cart });
+        void qc.invalidateQueries({ queryKey: ['orders'] });
+        setError('Your cart changed while placing the order — it may already have been placed. Check My Orders before trying again, or review your cart.');
       } else if (e instanceof ApiError && e.code === 'COD_UNAVAILABLE') {
         setMethod(quote.data.razorpayEnabled ? 'RAZORPAY' : null);
         setError(e.message || 'Cash on Delivery is not available for this order. Please pay online.');
-      } else if (e instanceof ApiError && e.isNetwork) {
-        setError('We could not confirm your order because the connection dropped. Tap “Place order” again — you will not be charged twice.');
+      } else if (e instanceof ApiError && (e.isNetwork || e.status >= 500)) {
+        setError('We could not confirm your order (connection problem). Tap the button again to retry — the same order is reused, so you will not be charged twice.');
       } else {
         setError(errorMessage(e));
       }
@@ -112,7 +120,8 @@ function Checkout() {
   }
 
   const q = quote.data ?? caps.data;
-  const canPlace = !!selected && !!effectiveMethod && !!quote.data && !placing && !quote.isFetching;
+  // expectedTotalPaise must come from a quote for exactly this address + method (not a placeholder from the previous one)
+  const canPlace = !!selected && !!effectiveMethod && !!quote.data && !quote.isPlaceholderData && !placing && !quote.isFetching;
 
   return (
     <Screen

@@ -90,14 +90,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       await sessionStore.set(res.token);
       setUser(res.user);
       setStatus('authenticated');
-      const { items } = guestCart.get();
+      const { items, couponCode } = guestCart.get();
       if (items.length) {
+        let merged = false;
         try {
-          const cart = await api.post<CartView>('/cart/merge', { items });
+          // POST /cart/merge is not idempotent: call it once and clear the local cart right after.
+          const cart = await api.post<CartView>('/cart/merge', { items: items.slice(0, 50) });
           qc.setQueryData(qk.cart, cart);
+          merged = true;
           guestCart.clear();
         } catch {
-          // keep the guest cart so nothing is lost; user can retry from the cart tab
+          // keep the guest cart so nothing is lost; it is merged again at the next sign-in
+        }
+        // carry over a coupon the guest applied: the real (per-user) check happens now
+        if (merged && couponCode) {
+          try {
+            qc.setQueryData(qk.cart, await api.post<CartView>('/cart/coupon', { code: couponCode }));
+          } catch {
+            // no longer valid for this account; the cart simply shows no coupon
+          }
         }
       }
       await qc.invalidateQueries();

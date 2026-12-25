@@ -1,5 +1,6 @@
 import { formatINR, type ProductSort, type SearchResult } from '@rshub/shared';
 import { useInfiniteQuery } from '@tanstack/react-query';
+import { router } from 'expo-router';
 import { type ReactElement, useMemo, useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, RefreshControl, StyleSheet, useWindowDimensions, View } from 'react-native';
 
@@ -109,10 +110,16 @@ export function ProductListing({
           <Text variant="smallStrong">Filter{activeCount ? ` (${activeCount})` : ''}</Text>
         </Pressable>
       </View>
-      {first?.didYouMean ? (
-        <Text variant="small" color={colors.textMuted} style={{ paddingHorizontal: spacing.lg, marginBottom: spacing.sm }}>
-          Did you mean <Text variant="smallStrong" color={colors.primary}>{first.didYouMean}</Text>?
-        </Text>
+      {first?.didYouMean && q ? (
+        <Pressable
+          onPress={() => router.setParams({ q: first.didYouMean ?? undefined })}
+          accessibilityRole="link"
+          accessibilityLabel={`Did you mean ${first.didYouMean}? Search for it`}
+          style={{ paddingHorizontal: spacing.lg, marginBottom: spacing.sm }}>
+          <Text variant="small" color={colors.textMuted}>
+            Did you mean <Text variant="smallStrong" color={colors.primary}>{first.didYouMean}</Text>?
+          </Text>
+        </Pressable>
       ) : null}
     </View>
   );

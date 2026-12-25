@@ -40,7 +40,7 @@ function ReviewForm() {
   const submit = async () => {
     const parsed = reviewSchema.safeParse({ rating, title: heading.trim() || undefined, body: body.trim() || undefined });
     if (!parsed.success || rating < 1) {
-      setError('Tap the stars to rate this product');
+      setError(rating < 1 ? 'Tap the stars to rate this product' : (parsed.error?.issues[0]?.message ?? 'Check your review and try again'));
       return;
     }
     setError(null);
@@ -79,7 +79,18 @@ function ReviewForm() {
       <Text variant="h3" center>
         How would you rate it?
       </Text>
-      <View style={styles.stars} accessibilityRole="adjustable" accessibilityLabel="Rating" accessibilityValue={{ min: 0, max: 5, now: rating }}>
+      <View
+        style={styles.stars}
+        accessible
+        accessibilityRole="adjustable"
+        accessibilityLabel="Rating"
+        accessibilityHint="Swipe up or down to change the rating"
+        accessibilityValue={{ min: 0, max: 5, now: rating, text: rating ? `${rating} of 5 stars, ${LABELS[rating]}` : 'Not rated' }}
+        accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
+        onAccessibilityAction={(e) => {
+          if (e.nativeEvent.actionName === 'increment') setRating((r) => Math.min(5, r + 1));
+          if (e.nativeEvent.actionName === 'decrement') setRating((r) => Math.max(1, r - 1));
+        }}>
         {[1, 2, 3, 4, 5].map((n) => (
           <Pressable
             key={n}

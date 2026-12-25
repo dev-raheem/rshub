@@ -44,12 +44,12 @@
   },
   "scripts": {
     "start": "expo start",
-    "reset-project": "node ./scripts/reset-project.js",
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",
     "lint": "expo lint",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "generate-assets": "node ./scripts/generate-assets.mjs"
   },
   "private": true,
   "description": "RSHUB Shopping — Android & iOS customer app (Expo)"

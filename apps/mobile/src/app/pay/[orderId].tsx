@@ -2,7 +2,7 @@ import { BRAND, formatINR, type OrderDetail, type PlaceOrderResponse } from '@rs
 import { useQueryClient } from '@tanstack/react-query';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, BackHandler, Linking, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Alert, BackHandler, Linking, Platform, StyleSheet, View } from 'react-native';
 import { WebView, type WebViewMessageEvent } from 'react-native-webview';
 
 import { AuthGate } from '@/components/auth-gate';
@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
 import { Screen } from '@/components/ui/screen';
 import { Text } from '@/components/ui/text';
-import { api, errorMessage } from '@/lib/api';
+import { api, ApiError, errorMessage } from '@/lib/api';
 import { WEB_URL } from '@/lib/config';
 import { haptic } from '@/lib/haptics';
 import { pendingPayments } from '@/lib/pending-payments';
@@ -80,11 +80,15 @@ function Payment() {
   const [message, setMessage] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
   const verifying = useRef(false);
+  /** the last Razorpay handler result, kept so an inconclusive verify (network/5xx) can be re-checked instead of paying again */
+  const [pendingVerify, setPendingVerify] = useState<{ razorpayOrderId: string; razorpayPaymentId: string; razorpaySignature: string } | null>(null);
+  /** false when the server says the order can no longer be paid (already paid, cancelled or expired) */
+  const [payable, setPayable] = useState(true);
 
   const fetchPayment = useCallback(
     async (fresh: boolean): Promise<RazorpayPayment> => {
       const cached = fresh ? undefined : pendingPayments.take(orderId);
-      const p = cached ?? (await api.post<PlaceOrderResponse>(`/orders/${orderId}/pay`)).payment;
+      const p = cached ?? (await api.post<PlaceOrderResponse>(`/orders/${encodeURIComponent(orderId)}/pay`)).payment;
       if (!p) throw new Error('This order does not need an online payment.');
       return p;
     },
@@ -96,6 +100,7 @@ function Payment() {
     setPhase('checkout');
   }, []);
   const fail = useCallback((e: unknown) => {
+    if (e instanceof ApiError && (e.code === 'ORDER_NOT_PAYABLE' || e.code === 'ORDER_EXPIRED')) setPayable(false);
     setMessage(errorMessage(e));
     setPhase('error');
   }, []);
@@ -105,6 +110,7 @@ function Payment() {
   }, [fetchPayment, apply, fail]);
 
   const retry = () => {
+    setPendingVerify(null);
     setPhase('loading');
     setMessage(null);
     fetchPayment(true).then(apply, fail);
@@ -112,6 +118,7 @@ function Payment() {
 
   // Android back: never silently abandon a payment in progress.
   useEffect(() => {
+    if (Platform.OS !== 'android') return;
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
       if (phase === 'verifying') return true;
       if (phase === 'checkout') {
@@ -126,6 +133,39 @@ function Payment() {
     return () => sub.remove();
   }, [phase, orderId]);
 
+  const verify = async (body: { razorpayOrderId: string; razorpayPaymentId: string; razorpaySignature: string }) => {
+    if (verifying.current) return;
+    verifying.current = true;
+    setPendingVerify(null);
+    setPhase('verifying');
+    try {
+      // Payment is only successful once OUR server has verified the signature and captured amount.
+      const res = await api.post<VerifyResponse>('/payments/razorpay/verify', body, { timeoutMs: 45_000 });
+      void qc.invalidateQueries({ queryKey: ['orders'] });
+      void qc.invalidateQueries({ queryKey: ['order', orderId] });
+      if (res.status === 'CONFIRMED') {
+        haptic.success();
+        router.replace(`/orders/${orderId}/success`);
+      } else {
+        setMessage(res.message);
+        setPhase('refund');
+      }
+    } catch (err) {
+      haptic.error();
+      // Network error / 5xx: the outcome is unknown. Offer to re-check this same payment rather than pay again.
+      const inconclusive = err instanceof ApiError && (err.isNetwork || err.status >= 500);
+      if (inconclusive) setPendingVerify(body);
+      setMessage(
+        inconclusive
+          ? "We couldn't confirm your payment yet. Don't pay again — tap “Check payment status”. If money was debited, the order is confirmed automatically or the amount is refunded."
+          : `${errorMessage(err)} If money was debited, it will be confirmed automatically or refunded. Check the order status in My Orders.`,
+      );
+      setPhase('failed');
+    } finally {
+      verifying.current = false;
+    }
+  };
+
   const onMessage = async (e: WebViewMessageEvent) => {
     let msg: BridgeMessage;
     try {
@@ -133,35 +173,14 @@ function Payment() {
     } catch {
       return;
     }
+    // a verification is already in flight: late dismiss/failed events must not override its result
+    if (verifying.current) return;
     if (msg.type === 'success') {
-      if (verifying.current) return;
-      verifying.current = true;
-      setPhase('verifying');
-      try {
-        // Payment is only successful once OUR server has verified the signature and captured amount.
-        const res = await api.post<VerifyResponse>('/payments/razorpay/verify', {
-          razorpayOrderId: msg.razorpay_order_id,
-          razorpayPaymentId: msg.razorpay_payment_id,
-          razorpaySignature: msg.razorpay_signature,
-        });
-        void qc.invalidateQueries({ queryKey: ['orders'] });
-        void qc.invalidateQueries({ queryKey: ['order', orderId] });
-        if (res.status === 'CONFIRMED') {
-          haptic.success();
-          router.replace(`/orders/${orderId}/success`);
-        } else {
-          setMessage(res.message);
-          setPhase('refund');
-        }
-      } catch (err) {
-        haptic.error();
-        setMessage(
-          `${errorMessage(err)} If money was debited, it will be confirmed automatically or refunded. Check the order status in My Orders.`,
-        );
-        setPhase('failed');
-      } finally {
-        verifying.current = false;
-      }
+      await verify({
+        razorpayOrderId: msg.razorpay_order_id,
+        razorpayPaymentId: msg.razorpay_payment_id,
+        razorpaySignature: msg.razorpay_signature,
+      });
     } else if (msg.type === 'failed') {
       haptic.error();
       setMessage(msg.description ?? 'The payment did not go through.');
@@ -213,14 +232,18 @@ function Payment() {
             <Text variant="body" color={colors.textMuted} center style={{ marginTop: spacing.sm }}>
               {message}
             </Text>
-            {payment && phase === 'failed' ? (
+            {payment && phase === 'failed' && !pendingVerify ? (
               <Text variant="bodyStrong" center style={{ marginTop: spacing.md }}>
                 Amount due: {formatINR(payment.amountPaise)}
               </Text>
             ) : null}
           </View>
           <View style={{ gap: spacing.md }}>
-            {phase === 'failed' || phase === 'error' ? <Button title="Retry payment" variant="accent" size="lg" icon="refresh" onPress={retry} /> : null}
+            {pendingVerify ? (
+              <Button title="Check payment status" variant="accent" size="lg" icon="refresh" onPress={() => void verify(pendingVerify)} />
+            ) : (phase === 'failed' || phase === 'error') && payable ? (
+              <Button title="Retry payment" variant="accent" size="lg" icon="refresh" onPress={retry} />
+            ) : null}
             <Button title="View order" variant="outline" size="lg" onPress={() => router.replace(`/account/orders/${orderId}`)} />
             <Button title="Continue shopping" variant="ghost" onPress={() => router.replace('/')} />
           </View>

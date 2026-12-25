@@ -27,10 +27,10 @@ import { useAuth } from '@/providers/auth';
 
 export default function ProductScreen() {
   const { slug } = useLocalSearchParams<{ slug: string }>();
-  const q = useQuery({ queryKey: qk.product(slug), queryFn: () => api.get<ProductDetail>(`/products/${slug}`) });
+  const q = useQuery({ queryKey: qk.product(slug), queryFn: () => api.get<ProductDetail>(`/products/${encodeURIComponent(slug)}`) });
   const related = useQuery({
     queryKey: qk.related(slug),
-    queryFn: () => api.get<ProductCard[]>(`/products/${slug}/related`, { limit: 12 }),
+    queryFn: () => api.get<ProductCard[]>(`/products/${encodeURIComponent(slug)}/related`, { limit: 12 }),
     enabled: q.isSuccess,
   });
 

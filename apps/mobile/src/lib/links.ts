@@ -9,6 +9,7 @@ const KNOWN = [
   /^\/c\/[^/]+$/,
   /^\/search$/,
   /^\/cart$/,
+  /^\/checkout$/,
   /^\/wishlist$/,
   /^\/categories$/,
   /^\/account$/,
