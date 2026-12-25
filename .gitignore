@@ -1,0 +1,54 @@
+# deps
+node_modules/
+.pnpm-store/
+
+# builds
+dist/
+build/
+.next/
+out/
+*.tsbuildinfo
+coverage/
+.turbo/
+
+# env & secrets — never commit
+.env
+.env.*
+!.env.example
+*.pem
+firebase-service-account*.json
+
+# prisma generated client
+apps/api/src/generated/
+
+# local uploads (dev storage driver)
+apps/api/storage/
+uploads/
+
+# expo / react native
+apps/mobile/.expo/
+apps/mobile/ios/
+apps/mobile/android/
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+
+# test artifacts
+playwright-report/
+test-results/
+
+# os / editor
+.DS_Store
+*.log
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# seed image download cache
+apps/api/prisma/seed/.cache/
+apps/api/storage-test/
+
+# visual QA screenshots
+apps/web/.screenshots/
