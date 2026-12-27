@@ -23,7 +23,7 @@ apps/api/src/generated/
 
 # local uploads (dev storage driver)
 apps/api/storage/
-uploads/
+/uploads/
 
 # expo / react native
 apps/mobile/.expo/
