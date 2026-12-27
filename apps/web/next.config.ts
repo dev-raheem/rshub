@@ -2,6 +2,9 @@ import type { NextConfig } from 'next';
 
 const API_URL = (process.env.API_URL ?? 'http://localhost:4000').replace(/\/$/, '');
 const isDev = process.env.NODE_ENV !== 'production';
+/** Cloudflare Workers build (OpenNext). Cache Components aren't supported there yet, so the
+ *  cache layer is swapped for the classic fetch/ISR implementation (src/lib/cached.cloudflare.ts). */
+const isCloudflare = process.env.DEPLOY_TARGET === 'cloudflare';
 
 /** Image hosts: the API (local media) + optional S3/CDN public base. */
 const remotePatterns: NonNullable<NonNullable<NextConfig['images']>['remotePatterns']> = [];
@@ -30,20 +33,24 @@ const csp = [
 ].join('; ');
 
 const nextConfig: NextConfig = {
-  cacheComponents: true,
-  partialPrefetching: true,
+  cacheComponents: !isCloudflare,
+  partialPrefetching: !isCloudflare,
   poweredByHeader: false,
   transpilePackages: ['@rshub/shared'],
   turbopack: {
     rules: {
       '*.css': { loaders: ['@tailwindcss/turbopack'], as: '*.css' },
     },
+    // Platform extensions: on Cloudflare builds `foo.cloudflare.ts` wins over `foo.ts` (src/lib/cached).
+    ...(isCloudflare ? { resolveExtensions: ['.cloudflare.tsx', '.cloudflare.ts', '.tsx', '.ts', '.jsx', '.js', '.mjs', '.json'] } : {}),
   },
   images: {
     remotePatterns,
     formats: ['image/avif', 'image/webp'],
     // Local development serves media from the API on localhost; production media comes from S3/CDN.
     dangerouslyAllowLocalIP: isDev,
+    // Cloudflare Workers Free plan has no Images binding: serve images as-is (the API already stores WebP).
+    unoptimized: isCloudflare,
   },
   /** Browser → same-origin /api/v1/* → NestJS API (first-party cookies, simple CSRF). */
   async rewrites() {

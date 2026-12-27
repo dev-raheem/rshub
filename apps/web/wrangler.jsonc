@@ -1,0 +1,28 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // RSHUB website (storefront + /admin + /seller) on Cloudflare Workers via OpenNext.
+  "name": "rshub-web",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "services": [
+    {
+      // Self-reference binding used by OpenNext for caching; must match "name".
+      "binding": "WORKER_SELF_REFERENCE",
+      "service": "rshub-web"
+    }
+  ],
+  "observability": { "enabled": true },
+  // workers.dev URLs: production + one preview URL per uploaded version alias (e.g. pr-12-rshub-web.<subdomain>.workers.dev)
+  "workers_dev": true,
+  "preview_urls": true,
+  // Runtime config. API_URL must be a PUBLIC https URL of the RSHUB API once it is hosted
+  // (set per environment in the dashboard or via `wrangler secret`/vars in CI).
+  "vars": {
+    "NEXT_PUBLIC_SITE_URL": "https://rshub-web.raheemkhan458.workers.dev"
+  }
+}

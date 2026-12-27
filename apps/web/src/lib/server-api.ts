@@ -1,7 +1,10 @@
 import 'server-only';
 import type { SessionUser } from '@rshub/shared';
-import { cacheLife, cacheTag } from 'next/cache';
 import { cookies } from 'next/headers';
+import { fetchJson, ServerApiError, type CacheLife } from './api-fetch';
+import { cachedPublicJson } from './cached';
+
+export { ServerApiError };
 
 /**
  * Server-side API access for Server Components.
@@ -9,31 +12,9 @@ import { cookies } from 'next/headers';
  *    Results become part of the static shell and revalidate per `life`.
  *  - getSession(): the signed-in user (reads cookies → dynamic; render inside <Suspense>).
  */
-const API_URL = (process.env.API_URL ?? 'http://localhost:4000').replace(/\/$/, '');
-
-export class ServerApiError extends Error {
-  constructor(public readonly status: number, message: string) {
-    super(message);
-  }
-}
-
-async function fetchJson<T>(path: string, init?: RequestInit): Promise<T | null> {
-  const res = await fetch(`${API_URL}/api/v1${path}`, { ...init, headers: { accept: 'application/json', ...init?.headers } });
-  if (res.status === 404) return null;
-  if (!res.ok) throw new ServerApiError(res.status, `API ${path} failed with ${res.status}`);
-  return (await res.json()) as T;
-}
-
 /** Cached public GET. Returns null on 404 (call notFound()). Tags let mutations revalidate. */
-export async function getPublic<T>(path: string, opts: { tags?: string[]; life?: 'seconds' | 'minutes' | 'hours' | 'days' } = {}): Promise<T | null> {
-  'use cache';
-  const life = opts.life ?? 'minutes';
-  if (life === 'seconds') cacheLife('seconds');
-  else if (life === 'hours') cacheLife('hours');
-  else if (life === 'days') cacheLife('days');
-  else cacheLife('minutes');
-  cacheTag('api', ...(opts.tags ?? []));
-  return fetchJson<T>(path);
+export async function getPublic<T>(path: string, opts: { tags?: string[]; life?: CacheLife } = {}): Promise<T | null> {
+  return cachedPublicJson<T>(path, opts.life ?? 'minutes', opts.tags ?? []);
 }
 
 /** Uncached public GET (for per-request data like search results with arbitrary filters). */

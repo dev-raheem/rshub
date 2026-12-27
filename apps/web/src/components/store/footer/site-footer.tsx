@@ -9,7 +9,7 @@ import {
   Smartphone,
   Wallet,
 } from 'lucide-react';
-import { cacheLife } from 'next/cache';
+import { cachedCopyrightYear } from '@/lib/cached';
 import Link from 'next/link';
 import { Logo } from '@/components/brand/logo';
 import { ROUTES } from '../lib/routes';
@@ -80,11 +80,7 @@ function StoreLink({ href, store }: { href: string; store: 'Android' | 'iOS' }) 
   );
 }
 
-async function copyrightYear(): Promise<number> {
-  'use cache';
-  cacheLife('days');
-  return new Date().getFullYear();
-}
+const copyrightYear = cachedCopyrightYear;
 
 /** Dark Navy storefront footer: link columns, newsletter, payments, app links and legal entity. */
 export async function SiteFooter({ settings }: { settings: PublicSettings | null }) {

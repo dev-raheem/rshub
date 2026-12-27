@@ -14,6 +14,8 @@ allowBuilds:
   unrs-resolver: true
   "@swc/core": true
   "@firebase/util": true
+  # Cloudflare Workers runtime binary (OpenNext / wrangler)
+  workerd: true
   # telemetry postinstall from swagger-ui-dist — explicitly denied
   "@scarf/scarf": false
 

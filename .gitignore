@@ -52,3 +52,7 @@ apps/api/storage-test/
 
 # visual QA screenshots
 apps/web/.screenshots/
+
+# Cloudflare / OpenNext build output
+.open-next/
+.wrangler/
