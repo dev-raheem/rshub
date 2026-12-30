@@ -110,6 +110,13 @@ describe('Auth, sessions, CSRF & RBAC (e2e)', () => {
     await loginBearer(t.app, 'asha@example.com', 'NewSecret456');
   });
 
+  it('forgot-password answers 204 even when the mail provider fails (no account enumeration)', async () => {
+    const spy = vi.spyOn(t.mail, 'send').mockRejectedValueOnce(new Error('SMTP is not configured'));
+    await t.http().post('/api/v1/auth/password/forgot').send({ email: 'asha@example.com' }).expect(204);
+    expect(spy).toHaveBeenCalledTimes(1);
+    spy.mockRestore();
+  });
+
   it('logout revokes the session', async () => {
     const client = await loginBearer(t.app, 'asha@example.com', 'NewSecret456');
     await client.post('/api/v1/auth/logout').expect(204);

@@ -323,7 +323,10 @@ export interface OrderSummary {
   paymentMethod: PaymentMethod;
   paymentStatus: PaymentStatus;
   totalPaise: number;
+  /** Units ordered (sum of quantities). */
   itemCount: number;
+  /** Distinct order lines (products/variants) — use for "+N more items". */
+  lineCount: number;
   previewItems: { title: string; imageUrl: string | null }[];
   placedAt: ISODate;
   deliveredAt: ISODate | null;

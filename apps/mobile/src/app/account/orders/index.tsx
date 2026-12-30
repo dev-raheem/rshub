@@ -90,7 +90,7 @@ function OrderRow({ order }: { order: OrderSummary }) {
             <OrderStatusBadge status={order.status} />
             <Text variant="bodyMedium" numberOfLines={2}>
               {first?.title}
-              {order.itemCount > 1 ? ` + ${order.itemCount - 1} more` : ''}
+              {order.lineCount > 1 ? ` + ${order.lineCount - 1} more` : ''}
             </Text>
             <Text variant="small" color={colors.textMuted}>
               {order.orderNumber} · {formatDate(order.placedAt)}

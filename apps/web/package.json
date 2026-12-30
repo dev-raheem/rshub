@@ -2,7 +2,7 @@
   "name": "@rshub/web",
   "version": "1.0.0",
   "private": true,
-  "description": "RSHUB website \u2014 storefront, RSHUB Admin (/admin) and RSHUB Seller (/seller)",
+  "description": "RSHUB website — storefront, RSHUB Admin (/admin) and RSHUB Seller (/seller)",
   "scripts": {
     "dev": "next dev -p 3000",
     "build": "next build",
@@ -11,10 +11,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "e2e": "playwright test",
-    "cf:build": "DEPLOY_TARGET=cloudflare opennextjs-cloudflare build",
-    "cf:preview": "pnpm cf:build && opennextjs-cloudflare preview",
-    "cf:deploy": "pnpm cf:build && opennextjs-cloudflare deploy",
-    "cf:upload": "pnpm cf:build && opennextjs-cloudflare upload"
+    "edge:assets": "node scripts/edge-assets.mjs",
+    "edge:deploy": "pnpm edge:assets && wrangler deploy"
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.27",
@@ -34,7 +32,6 @@
     "zod": "^4.3.5"
   },
   "devDependencies": {
-    "@opennextjs/cloudflare": "^1.21.2",
     "@playwright/test": "^1.66.1",
     "@tailwindcss/turbopack": "4.3.3",
     "@testing-library/dom": "^10.4.2",

@@ -42,6 +42,33 @@ export async function incrementSoldCount(tx: Tx, orderId: string): Promise<void>
     WHERE p."id" = s."productId"`;
 }
 
+/**
+ * Reverses incrementSoldCount for units that stop being a sale (cancelled after confirmation, or returned).
+ * Pass only units that were counted — items of a confirmed order; never below zero.
+ */
+export async function decrementSoldCount(tx: Tx, units: { variantId: string; quantity: number }[]): Promise<void> {
+  const rows = units.filter((u) => u.quantity > 0);
+  if (rows.length === 0) return;
+  const variantIds = rows.map((u) => u.variantId);
+  const quantities = rows.map((u) => u.quantity);
+  await tx.$executeRaw`
+    UPDATE "Product" p SET "soldCount" = GREATEST(p."soldCount" - s.qty, 0)
+    FROM (
+      SELECT v."productId", SUM(u.qty)::int AS qty
+      FROM unnest(${variantIds}::text[], ${quantities}::int[]) AS u(variant_id, qty)
+      JOIN "ProductVariant" v ON v."id" = u.variant_id
+      GROUP BY v."productId"
+    ) s
+    WHERE p."id" = s."productId"`;
+}
+
+/** Items that were counted in Product.soldCount: everything except items of an order that was never confirmed. */
+export function countedUnits<T extends { status: string; variantId: string; quantity: number }>(items: T[]): { variantId: string; quantity: number }[] {
+  return items
+    .filter((i) => !(UNPAID_STATUSES as readonly string[]).includes(i.status))
+    .map((i) => ({ variantId: i.variantId, quantity: i.quantity }));
+}
+
 export function isUniqueViolation(err: unknown): boolean {
   return err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002';
 }

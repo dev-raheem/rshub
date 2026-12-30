@@ -16,7 +16,7 @@ import { SmartImage } from '@/components/ui/smart-image';
 import { useAddToCart } from '@/hooks/use-cart';
 import { api } from '@/lib/api';
 import { cn, formatDate, formatDateTime } from '@/lib/utils';
-import { PAYMENT_STATUS_LABELS, paymentMethodLabel } from '../../checkout/payment';
+import { paymentMethodLabel, paymentStatusLabel } from '../../checkout/payment';
 import { AddressBlock } from '../address-card';
 import { errorCode, friendlyError } from '../errors';
 import { useNow } from '../use-now';
@@ -143,7 +143,7 @@ export function OrderDetailView() {
           <Card className="p-5">
             <h2 className="mb-2 text-sm font-bold text-navy-900">Payment</h2>
             <p className="text-sm text-gray-600">
-              {paymentMethodLabel(o.paymentMethod, o.paymentStatus)} · <span className="font-medium text-navy-900">{PAYMENT_STATUS_LABELS[o.paymentStatus]}</span>
+              {paymentMethodLabel(o.paymentMethod, o.paymentStatus)} · <span className="font-medium text-navy-900">{paymentStatusLabel(o.paymentMethod, o.paymentStatus)}</span>
             </p>
             <div className="mt-3 border-t border-gray-100 pt-3">
               <OrderPriceRows summary={o.summary} itemCount={itemCount} />

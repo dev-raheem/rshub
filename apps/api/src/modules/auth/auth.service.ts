@@ -261,16 +261,20 @@ export class AuthService {
       },
     });
     const url = `${this.config.env.WEB_URL.replace(/\/$/, '')}/reset-password?token=${encodeURIComponent(token)}`;
-    await this.mail.send(
-      email,
-      renderEmail({
-        subject: 'Reset your RSHUB password',
-        heading: 'Password reset requested',
-        paragraphs: ['We received a request to reset your password. Click the button below to choose a new one.'],
-        cta: { label: 'Reset password', url },
-        footerNote: `This link expires in ${LIMITS.passwordResetTtlMinutes} minutes. If you didn't request this, you can safely ignore this email.`,
-      }),
-    );
+    // Never let a mail failure (e.g. SMTP not configured → 503) surface: the response must be identical
+    // for known and unknown emails, or the endpoint reveals which addresses have accounts.
+    await this.mail
+      .send(
+        email,
+        renderEmail({
+          subject: 'Reset your RSHUB password',
+          heading: 'Password reset requested',
+          paragraphs: ['We received a request to reset your password. Click the button below to choose a new one.'],
+          cta: { label: 'Reset password', url },
+          footerNote: `This link expires in ${LIMITS.passwordResetTtlMinutes} minutes. If you didn't request this, you can safely ignore this email.`,
+        }),
+      )
+      .catch((err: Error) => this.logger.warn(`password reset email failed: ${err.message}`));
   }
 
   async resetPassword(token: string, password: string): Promise<void> {

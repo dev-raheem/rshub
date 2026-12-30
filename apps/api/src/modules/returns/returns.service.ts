@@ -10,7 +10,7 @@ import type { Prisma, ReturnRequest } from '../../generated/prisma/client.js';
 import { InventoryService } from '../inventory/inventory.service.js';
 import { NotificationsService } from '../notifications/notifications.service.js';
 import { OrderStateService, type StatusChange } from '../order-state/order-state.service.js';
-import { lockOrder, ORDER_TX } from '../orders/order-tx.js';
+import { decrementSoldCount, lockOrder, ORDER_TX } from '../orders/order-tx.js';
 import { OrderErrorCode } from '../payments/payment-errors.js';
 import { proratedRefundPaise } from '../payments/refund-math.js';
 import { RefundsService } from '../payments/refunds.service.js';
@@ -207,6 +207,7 @@ export class ReturnsService {
         const item = await tx.orderItem.findUniqueOrThrow({ where: { id: rr.orderItemId }, select: { variantId: true } });
         const change = await this.orderState.transitionItems(tx, { itemIds: [rr.orderItemId], to: 'RETURNED', actor: actor.kind, source: actor.kind });
         await this.inventory.release(tx, [{ variantId: item.variantId, quantity: rr.quantity }], 'RETURN', rr.id, actor.userId);
+        await decrementSoldCount(tx, [{ variantId: item.variantId, quantity: rr.quantity }]); // delivered units were counted
         return { change, audit: { action: 'return.receive', before: { status: rr.status }, after: { status: 'RECEIVED', restockedQty: rr.quantity } } };
       });
     }

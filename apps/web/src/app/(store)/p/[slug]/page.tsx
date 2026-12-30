@@ -23,7 +23,8 @@ export async function generateMetadata({ params }: PageProps<'/p/[slug]'>): Prom
   const { slug } = await params;
   const r = await getProduct(slug);
   const p = r.data;
-  if (!p) return { title: r.ok ? 'Product not found' : 'Product', robots: { index: false } };
+  // noindex only for a confirmed 404 — never because the API was briefly unreachable
+  if (!p) return r.ok ? { title: 'Product not found', robots: { index: false } } : { title: 'Product' };
   const description = (p.metaDescription ?? p.description ?? '').replace(/\s+/g, ' ').trim().slice(0, 160) || `Buy ${p.title} online at the best price in India on RSHUB.`;
   const image = p.images[0]?.url ?? p.imageUrl;
   return {

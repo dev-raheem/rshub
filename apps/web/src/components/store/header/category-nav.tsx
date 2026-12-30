@@ -60,6 +60,7 @@ export function CategoryNav({ categories }: { categories: CategoryNode[] }) {
         <ul className="no-scrollbar flex items-center gap-0.5 overflow-x-auto">
           <li>
             <Link
+              prefetch={false}
               href={ROUTES.categories}
               className="flex h-11 items-center gap-1.5 rounded-lg px-3 text-sm font-semibold whitespace-nowrap text-brand-700 hover:bg-brand-50"
             >
@@ -95,6 +96,7 @@ export function CategoryNav({ categories }: { categories: CategoryNode[] }) {
             ) : (
               <li key={c.id} onMouseEnter={() => schedule(null, 120)}>
                 <Link
+                  prefetch={false}
                   href={categoryHref(c.slug)}
                   className="flex h-11 items-center rounded-lg px-3 text-sm font-medium whitespace-nowrap text-navy-800 transition-colors hover:text-brand-700"
                 >
@@ -116,14 +118,14 @@ export function CategoryNav({ categories }: { categories: CategoryNode[] }) {
             <div>
               <div className="mb-4 flex items-baseline justify-between">
                 <p className="font-display text-lg font-extrabold text-navy-900">{active.name}</p>
-                <Link href={categoryHref(active.slug)} className="flex items-center gap-1 text-sm font-semibold text-brand-600 hover:underline">
+                <Link prefetch={false} href={categoryHref(active.slug)} className="flex items-center gap-1 text-sm font-semibold text-brand-600 hover:underline">
                   Shop all {active.name} <ChevronRight className="size-4" aria-hidden />
                 </Link>
               </div>
               <ul className="grid grid-cols-3 gap-x-8 gap-y-5 xl:grid-cols-4">
                 {active.children.map((child) => (
                   <li key={child.id}>
-                    <Link href={categoryHref(child.slug)} className="group flex items-center gap-3 rounded-xl p-1.5 hover:bg-gray-50">
+                    <Link prefetch={false} href={categoryHref(child.slug)} className="group flex items-center gap-3 rounded-xl p-1.5 hover:bg-gray-50">
                       <span className="relative size-11 shrink-0 overflow-hidden rounded-xl bg-gradient-to-br from-brand-50 to-accent-50">
                         {child.imageUrl ? (
                           <SmartImage src={child.imageUrl} alt="" fill sizes="44px" className="object-cover" />
@@ -142,7 +144,7 @@ export function CategoryNav({ categories }: { categories: CategoryNode[] }) {
                       <ul className="mt-1.5 space-y-1 pl-[3.75rem]">
                         {child.children.slice(0, 6).map((g) => (
                           <li key={g.id}>
-                            <Link href={categoryHref(g.slug)} className="text-sm text-gray-600 hover:text-brand-700">
+                            <Link prefetch={false} href={categoryHref(g.slug)} className="text-sm text-gray-600 hover:text-brand-700">
                               {g.name}
                             </Link>
                           </li>
@@ -154,6 +156,7 @@ export function CategoryNav({ categories }: { categories: CategoryNode[] }) {
               </ul>
             </div>
             <Link
+              prefetch={false}
               href={categoryHref(active.slug)}
               className="relative flex min-h-44 flex-col justify-end overflow-hidden rounded-2xl bg-navy-900 p-5 text-white"
             >

@@ -82,7 +82,7 @@ describe('order view mapping', () => {
 
   it('summarises orders and tolerates malformed address snapshots', () => {
     const s = toOrderSummary({ ...order(), items: [{ title: 'A', imageUrl: null, quantity: 2 }, { title: 'B', imageUrl: 'x', quantity: 1 }] } as never);
-    expect(s).toMatchObject({ itemCount: 3, previewItems: [{ title: 'A', imageUrl: null }, { title: 'B', imageUrl: 'x' }] });
+    expect(s).toMatchObject({ itemCount: 3, lineCount: 2, previewItems: [{ title: 'A', imageUrl: null }, { title: 'B', imageUrl: 'x' }] });
     expect(readAddressSnapshot(null)).toMatchObject({ name: '', type: 'HOME', line2: null });
   });
 });

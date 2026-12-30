@@ -6,7 +6,7 @@ import { ArrowRight, ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react
 import Image from 'next/image';
 import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
-import { cn } from '@/lib/utils';
+import { cn, imageSrc } from '@/lib/utils';
 import { safeInternalHref } from '../lib/format';
 
 const AUTOPLAY_MS = 5500;
@@ -17,7 +17,7 @@ function BannerSlide({ banner, priority }: { banner: Banner; priority: boolean }
     <div className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl sm:aspect-[21/8] sm:rounded-3xl" style={{ backgroundColor: banner.bgColor ?? '#0A1633' }}>
       <picture>
         {banner.mobileImageUrl && <source media="(max-width: 639px)" srcSet={banner.mobileImageUrl} />}
-        <Image src={banner.imageUrl} alt="" fill priority={priority} sizes="(max-width: 1320px) 100vw, 1320px" className="object-cover" />
+        <Image src={imageSrc(banner.imageUrl)} alt="" fill priority={priority} sizes="(max-width: 1320px) 100vw, 1320px" className="object-cover" />
       </picture>
       <div className="absolute inset-0 bg-gradient-to-r from-navy-950/80 via-navy-900/35 to-transparent" aria-hidden />
       <div className="absolute inset-y-0 left-0 flex max-w-[85%] flex-col justify-center p-5 sm:max-w-xl sm:p-10 lg:p-14">

@@ -8,6 +8,7 @@ import { RedisService } from '../../common/redis/redis.service.js';
 import { InventoryService } from '../inventory/inventory.service.js';
 import { InvoicesService } from '../invoices/invoices.service.js';
 import { OrderStateService, type StatusChange } from '../order-state/order-state.service.js';
+import { countedUnits, decrementSoldCount } from '../orders/order-tx.js';
 import { FulfilmentError } from './fulfilment.dto.js';
 import { SELLER_CANCELLABLE, SELLER_HIDDEN_STATUSES } from './fulfilment.mappers.js';
 import type { AdminCancelInput, AdminStatusInput, PackInput, SellerStatusInput, ShipInput } from './fulfilment.schemas.js';
@@ -270,10 +271,11 @@ export class ShipmentActionsService {
       if (!SELLER_CANCELLABLE.includes(current.status)) {
         throw AppException.conflict('This package can no longer be cancelled.', ErrorCode.NOT_CANCELLABLE, { status: current.status });
       }
-      const items = await tx.orderItem.findMany({ where: { shipmentId, status: { not: 'CANCELLED' } }, select: { id: true, variantId: true, quantity: true } });
+      const items = await tx.orderItem.findMany({ where: { shipmentId, status: { not: 'CANCELLED' } }, select: { id: true, status: true, variantId: true, quantity: true } });
       const itemIds = items.map((i) => i.id);
       const change = await this.orderState.transitionItems(tx, { itemIds, to: 'CANCELLED', actor: 'SELLER', note: reason, source: 'SELLER' });
       await this.inventory.release(tx, items.map((i) => ({ variantId: i.variantId, quantity: i.quantity })), 'ORDER_CANCELLED', current.orderId, actor.userId);
+      await decrementSoldCount(tx, countedUnits(items));
       await this.audit.record(
         { action: 'shipment.cancel', entityType: 'Shipment', entityId: shipmentId, before: { status: current.status }, after: { status: 'CANCELLED', reason, itemIds }, actorId: actor.userId },
         tx,
@@ -308,6 +310,7 @@ export class ShipmentActionsService {
       const itemIds = targets.map((i) => i.id);
       const change = await this.orderState.transitionItems(tx, { itemIds, to: 'CANCELLED', actor: 'ADMIN', note: input.reason, source: 'ADMIN' });
       await this.inventory.release(tx, targets.map((i) => ({ variantId: i.variantId, quantity: i.quantity })), 'ORDER_CANCELLED', orderId, actor.userId);
+      await decrementSoldCount(tx, countedUnits(targets));
       await this.audit.record(
         {
           action: 'order.cancel',

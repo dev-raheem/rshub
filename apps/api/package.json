@@ -3,6 +3,12 @@
   "version": "1.0.0",
   "private": true,
   "description": "RSHUB backend — NestJS REST API (/api/v1)",
+  "files": [
+    "dist",
+    "prisma/schema.prisma",
+    "prisma/migrations",
+    "prisma.config.ts"
+  ],
   "type": "module",
   "scripts": {
     "build": "pnpm db:generate && nest build",

@@ -132,6 +132,7 @@ export async function SiteFooter({ settings }: { settings: PublicSettings | null
                 {col.links.map((l) => (
                   <li key={l.href}>
                     <Link
+                      prefetch={false}
                       href={l.href}
                       className="text-sm text-gray-400 transition-colors hover:text-white"
                     >
@@ -146,7 +147,7 @@ export async function SiteFooter({ settings }: { settings: PublicSettings | null
             <p className="text-sm font-semibold text-white">Contact</p>
             <ul className="mt-3 flex flex-wrap gap-x-6 gap-y-2 text-sm text-gray-400">
               <li>
-                <Link href="/contact" className="inline-flex items-center gap-1.5 hover:text-white">
+                <Link prefetch={false} href="/contact" className="inline-flex items-center gap-1.5 hover:text-white">
                   <Phone className="size-4" aria-hidden /> Customer support
                 </Link>
               </li>
@@ -215,6 +216,7 @@ export async function SiteFooter({ settings }: { settings: PublicSettings | null
           <p>
             Grievance Officer:{' '}
             <Link
+              prefetch={false}
               href="/grievance"
               className="text-gray-400 underline-offset-2 hover:text-white hover:underline"
             >

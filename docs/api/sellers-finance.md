@@ -272,7 +272,7 @@ order is confirmed. Rule changes never modify existing rows.
 Status flow:
 
 ```
-PENDING ──(delivered + return window passed, hourly job)──▶ ELIGIBLE ──(payout created)──▶ IN_PAYOUT ──(payout paid)──▶ PAID
+PENDING ──(delivered + return window passed, 10-minute job)──▶ ELIGIBLE ──(payout created)──▶ IN_PAYOUT ──(payout paid)──▶ PAID
    │                                                           ▲                               │
    └─(item cancelled/returned)─▶ REVERSED                      └──────(payout cancelled)───────┘
 ```
@@ -421,7 +421,7 @@ A commission line can never be in two payouts. Lines are claimed with a conditio
 `UPDATE … WHERE status = 'ELIGIBLE'` inside the creating transaction, and payout creation is serialised
 per seller. Under concurrency, one request wins and the others get `409`.
 
-**Eligibility job.** An hourly job with an advisory lock (`PayoutEligibilityService.runEligibility()`)
+**Eligibility job.** A job every 10 minutes (and once ~15 s after the API boots) with an advisory lock (`PayoutEligibilityService.runEligibility()`)
 moves a line from `PENDING` to `ELIGIBLE` when both of these are true:
 
 - its `eligibleAt` (delivery + return window) has passed;

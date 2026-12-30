@@ -18,7 +18,7 @@ export async function generateMetadata({ params, searchParams }: PageProps<'/c/[
   const { slug } = await params;
   const [cat, sp] = await Promise.all([getCategory(slug), searchParams]);
   const c = cat.data;
-  if (!c) return { title: cat.ok ? 'Category not found' : 'Shop by category', robots: { index: false } };
+  if (!c) return cat.ok ? { title: 'Category not found', robots: { index: false } } : { title: 'Shop by category' };
   const lp = parseListingParams(sp);
   const description = c.metaDescription ?? c.description ?? `Shop ${c.name} online at the best prices in India. Fast delivery, Cash on Delivery and easy returns on RSHUB.`;
   return {

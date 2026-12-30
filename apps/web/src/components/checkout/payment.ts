@@ -52,6 +52,12 @@ export function paymentMethodLabel(method: PaymentMethod, status?: PaymentStatus
   return 'Online payment';
 }
 
+/** Status label in context: a cancelled Cash-on-Delivery order was simply never collected, not "failed". */
+export function paymentStatusLabel(method: PaymentMethod, status: PaymentStatus): string {
+  if (method === 'COD' && status === 'FAILED') return 'Not collected';
+  return PAYMENT_STATUS_LABELS[status];
+}
+
 export const PAYMENT_STATUS_LABELS: Record<PaymentStatus, string> = {
   PENDING: 'Pending',
   CREATED: 'Awaiting payment',

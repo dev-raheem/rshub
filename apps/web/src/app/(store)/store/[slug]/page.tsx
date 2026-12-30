@@ -25,7 +25,7 @@ export async function generateMetadata({
   const { slug } = await params;
   const [r, sp] = await Promise.all([getStore(slug), searchParams]);
   const s = r.data;
-  if (!s) return { title: r.ok ? 'Store not found' : 'Store', robots: { index: false } };
+  if (!s) return r.ok ? { title: 'Store not found', robots: { index: false } } : { title: 'Store' };
   const lp = parseListingParams(sp);
   const description = (
     s.description ??

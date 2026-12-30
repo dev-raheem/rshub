@@ -4,10 +4,16 @@ import { Badge } from '@/components/ui/badge';
 
 const TYPE_LABEL = { HOME: 'Home', WORK: 'Work', OTHER: 'Other' } as const;
 
+/** "Near …" unless the customer already wrote it ("Near Palava Circle", "near the temple"). */
+function landmarkLine(landmark: string): string {
+  const l = landmark.trim();
+  return /^near\b/i.test(l) ? l : `Near ${l}`;
+}
+
 export function formatAddressLines(a: Pick<Address, 'line1' | 'line2' | 'landmark' | 'city' | 'state' | 'pincode'>): string[] {
   return [
     [a.line1, a.line2].filter(Boolean).join(', '),
-    a.landmark ? `Near ${a.landmark}` : '',
+    a.landmark ? landmarkLine(a.landmark) : '',
     `${a.city}, ${stateName(a.state)} ${a.pincode}`,
   ].filter(Boolean);
 }

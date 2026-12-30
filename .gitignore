@@ -54,6 +54,6 @@ apps/api/storage-test/
 apps/web/.screenshots/
 
 # Cloudflare / OpenNext build output
-.open-next/
+.edge-assets/
 .wrangler/
 

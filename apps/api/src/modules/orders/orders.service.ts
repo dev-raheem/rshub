@@ -6,7 +6,7 @@ import { DomainEvents } from '../../common/events/domain-events.js';
 import { PrismaService } from '../../common/prisma/prisma.service.js';
 import { InventoryService } from '../inventory/inventory.service.js';
 import { OrderStateService } from '../order-state/order-state.service.js';
-import { lockOrder, ORDER_TX, undoCouponRedemption } from './order-tx.js';
+import { countedUnits, decrementSoldCount, lockOrder, ORDER_TX, undoCouponRedemption } from './order-tx.js';
 import { OrderViewService } from './order-view.service.js';
 import { isUnpaidOnline } from './order-view.js';
 
@@ -63,13 +63,15 @@ export class OrdersService {
       const itemIds = targets.map((i) => i.id);
       const change = await this.orderState.transitionItems(tx, { itemIds, to: 'CANCELLED', actor: 'CUSTOMER', note: input.reason });
       await this.inventory.release(tx, targets.map((i) => ({ variantId: i.variantId, quantity: i.quantity })), 'ORDER_CANCELLED', orderId, user.id);
+      await decrementSoldCount(tx, countedUnits(targets));
 
       const remaining = await tx.orderItem.count({ where: { orderId, status: { not: 'CANCELLED' } } });
       const captured = await tx.payment.count({ where: { orderId, capturedAt: { not: null } } });
       if (remaining === 0 && captured === 0) {
         await undoCouponRedemption(tx, orderId);
         await tx.payment.updateMany({ where: { orderId, capturedAt: null }, data: { status: 'FAILED', failureReason: 'Order cancelled before payment' } });
-        if (order.paymentMethod === 'RAZORPAY') await tx.order.update({ where: { id: orderId }, data: { paymentStatus: 'FAILED' } });
+        // Nothing was or will be collected (COD) or captured (online): keep the order in step with its payment rows.
+        await tx.order.update({ where: { id: orderId }, data: { paymentStatus: 'FAILED' } });
       }
       return { change, itemIds };
     }, ORDER_TX);
