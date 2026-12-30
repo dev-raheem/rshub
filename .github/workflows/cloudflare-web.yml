@@ -7,7 +7,6 @@ name: Cloudflare (web)
 #   secret   CLOUDFLARE_API_TOKEN          (Cloudflare "Edit Cloudflare Workers" token)
 #   variable CLOUDFLARE_ACCOUNT_ID
 #   variable CLOUDFLARE_WORKERS_SUBDOMAIN  (e.g. raheemkhan458)
-#   variable RSHUB_API_URL                 (public https URL of the RSHUB API, once hosted)
 on:
   pull_request:
     paths: ['apps/web/**', 'packages/shared/**', 'pnpm-lock.yaml', '.github/workflows/cloudflare-web.yml']
@@ -30,7 +29,8 @@ jobs:
     env:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
-      API_URL: ${{ vars.RSHUB_API_URL || 'http://localhost:4000' }}
+      # Internal origin; requests reach the API through the RSHUB_API VPC binding (see apps/web/worker.ts).
+      API_URL: http://rshub-api.internal
       NEXT_PUBLIC_SITE_URL: ${{ vars.RSHUB_SITE_URL || format('https://rshub-web.{0}.workers.dev', vars.CLOUDFLARE_WORKERS_SUBDOMAIN) }}
       WRANGLER_HIDE_BANNER: 'true'
     steps:

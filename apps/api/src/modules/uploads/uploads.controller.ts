@@ -103,7 +103,7 @@ export class UploadsController {
     return { key, fileName: sanitizeFileName(file.originalname), mimeType, sizeBytes: body.length };
   }
 
-  /** Serves a private file from LOCAL storage via a short-lived signed URL (S3 uses presigned URLs). */
+  /** Serves a private file (local disk) via a short-lived HMAC-signed URL. S3 uses presigned URLs. */
   @Public()
   @Get('files/private')
   async privateFile(
@@ -111,7 +111,7 @@ export class UploadsController {
     q: { key: string; exp: number; sig: string },
     @Res() res: Response,
   ) {
-    if (this.storage.driver !== 'local' || !this.storage.verifyLocalSignature(q.key, q.exp, q.sig)) {
+    if (!this.storage.verifyProxySignature(q.key, q.exp, q.sig)) {
       throw AppException.forbidden('This link is invalid or has expired.');
     }
     const buf = await this.storage.get(q.key, 'private').catch(() => {

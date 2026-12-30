@@ -18,7 +18,8 @@ async function bootstrap(): Promise<void> {
     logger: new ConsoleLogger({ json: config.isProd, logLevels: [...levels[config.env.LOG_LEVEL]] }),
   });
   configureApp(app, app.get(AppConfig));
-  await app.listen(config.env.API_PORT);
+  if (config.env.API_HOST) await app.listen(config.env.API_PORT, config.env.API_HOST);
+  else await app.listen(config.env.API_PORT);
   Logger.log(`RSHUB API listening on :${config.env.API_PORT} (docs: /api/docs)`, 'Bootstrap');
 }
 

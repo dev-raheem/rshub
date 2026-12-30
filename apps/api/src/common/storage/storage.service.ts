@@ -15,7 +15,7 @@ export interface StoredObject {
   url: string | null;
 }
 
-/** Storage provider abstraction: local disk (development) or any S3-compatible object store. */
+/** Storage provider abstraction: local disk or any S3-compatible object store (AWS S3, Cloudflare R2, MinIO). */
 export interface StorageProvider {
   put(key: string, body: Buffer, contentType: string, visibility: Visibility): Promise<StoredObject>;
   get(key: string, visibility: Visibility): Promise<Buffer>;
@@ -30,11 +30,36 @@ function assertKey(key: string): void {
   if (!SAFE_KEY.test(key) || key.includes('..')) throw AppException.badRequest('Invalid storage key');
 }
 
+/**
+ * Short-lived HMAC-signed links to `GET /api/v1/files/private`, which streams the object through the API.
+ * Used by drivers without native presigned URLs (local disk).
+ */
+class ProxyUrlSigner {
+  constructor(
+    private readonly apiBase: string,
+    private readonly secret: string,
+  ) {}
+
+  sign(key: string, expiresInSeconds: number): string {
+    assertKey(key);
+    const exp = Math.floor(Date.now() / 1000) + expiresInSeconds;
+    const sig = createHmac('sha256', this.secret).update(`${key}:${exp}`).digest('base64url');
+    return `${this.apiBase}/api/v1/files/private?key=${encodeURIComponent(key)}&exp=${exp}&sig=${sig}`;
+  }
+
+  verify(key: string, exp: number, sig: string): boolean {
+    if (!Number.isFinite(exp) || exp < Math.floor(Date.now() / 1000)) return false;
+    const expected = Buffer.from(createHmac('sha256', this.secret).update(`${key}:${exp}`).digest('base64url'));
+    const given = Buffer.from(sig);
+    return expected.length === given.length && timingSafeEqual(expected, given);
+  }
+}
+
 class LocalStorageProvider implements StorageProvider {
   constructor(
     private readonly root: string,
     private readonly apiBase: string,
-    private readonly secret: string,
+    readonly signer: ProxyUrlSigner,
   ) {}
 
   private pathFor(key: string, visibility: Visibility): string {
@@ -61,17 +86,7 @@ class LocalStorageProvider implements StorageProvider {
   }
 
   async signedUrl(key: string, expiresInSeconds: number): Promise<string> {
-    assertKey(key);
-    const exp = Math.floor(Date.now() / 1000) + expiresInSeconds;
-    const sig = createHmac('sha256', this.secret).update(`${key}:${exp}`).digest('base64url');
-    return `${this.apiBase}/api/v1/files/private?key=${encodeURIComponent(key)}&exp=${exp}&sig=${sig}`;
-  }
-
-  verifySignature(key: string, exp: number, sig: string): boolean {
-    if (!Number.isFinite(exp) || exp < Math.floor(Date.now() / 1000)) return false;
-    const expected = Buffer.from(createHmac('sha256', this.secret).update(`${key}:${exp}`).digest('base64url'));
-    const given = Buffer.from(sig);
-    return expected.length === given.length && timingSafeEqual(expected, given);
+    return this.signer.sign(key, expiresInSeconds);
   }
 
   publicUrl(key: string): string {
@@ -154,14 +169,17 @@ export class StorageService implements StorageProvider {
   readonly localRoot: string;
 
   constructor(private readonly config: AppConfig) {
-    this.driver = config.env.STORAGE_DRIVER;
-    this.localRoot = resolve(config.env.STORAGE_LOCAL_DIR);
+    const e = config.env;
+    this.driver = e.STORAGE_DRIVER;
+    this.localRoot = resolve(e.STORAGE_LOCAL_DIR);
+    const apiBase = e.API_PUBLIC_URL.replace(/\/$/, '');
+    const signer = new ProxyUrlSigner(apiBase, e.APP_SECRET);
     if (this.driver === 's3') {
       if (!config.integrations.s3) this.logger.warn('STORAGE_DRIVER=s3 but S3 credentials are incomplete — uploads will fail');
       this.provider = new S3StorageProvider(config);
     } else {
-      if (config.isProd) this.logger.warn('Using LOCAL disk storage in production — configure S3 for multi-instance deployments');
-      this.provider = new LocalStorageProvider(this.localRoot, config.env.API_PUBLIC_URL.replace(/\/$/, ''), config.env.APP_SECRET);
+      if (config.isProd) this.logger.warn('Using LOCAL disk storage in production — configure S3/R2 for multi-instance deployments');
+      this.provider = new LocalStorageProvider(this.localRoot, apiBase, signer);
     }
   }
 
@@ -181,8 +199,9 @@ export class StorageService implements StorageProvider {
     return this.provider.publicUrl(key);
   }
 
-  /** Local driver only: validate a signed private-file URL. */
-  verifyLocalSignature(key: string, exp: number, sig: string): boolean {
-    return this.provider instanceof LocalStorageProvider && this.provider.verifySignature(key, exp, sig);
+  /** Validate a signed `/files/private` link (local driver; S3 uses its own presigned URLs). */
+  verifyProxySignature(key: string, exp: number, sig: string): boolean {
+    const p = this.provider;
+    return p instanceof LocalStorageProvider && p.signer.verify(key, exp, sig);
   }
 }

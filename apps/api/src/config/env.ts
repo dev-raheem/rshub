@@ -28,6 +28,8 @@ const optionalStr = z
 export const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   API_PORT: z.coerce.number().int().default(4000),
+  /** Interface to bind. Unset = all interfaces; 127.0.0.1 when only a local tunnel/proxy may reach the API. */
+  API_HOST: optionalStr,
   API_PUBLIC_URL: z.string().default('http://localhost:4000'),
   WEB_URL: z.string().default('http://localhost:3000'),
   CORS_ORIGINS: optionalStr,
@@ -92,7 +94,8 @@ export const envSchema = z.object({
 export type Env = z.infer<typeof envSchema>;
 
 export function parseEnv(source: NodeJS.ProcessEnv = process.env): Env {
-  const result = envSchema.safeParse(source);
+  // Container hosts (Render, Cloud Run, Cloudflare Containers…) tell the app which port to bind via PORT.
+  const result = envSchema.safeParse({ ...source, API_PORT: source.API_PORT || source.PORT });
   if (!result.success) {
     const lines = result.error.issues.map((i) => `  • ${i.path.join('.')}: ${i.message}`).join('\n');
     throw new Error(`Invalid environment configuration:\n${lines}\nSee .env.example for documentation.`);

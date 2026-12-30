@@ -3,8 +3,8 @@
 **/.next
 **/.expo
 **/coverage
-**/storage
-**/storage-test
+apps/api/storage
+apps/api/storage-test
 .env
 .env.*
 !.env.example
