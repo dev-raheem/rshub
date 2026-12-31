@@ -1,6 +1,7 @@
 import { join } from 'node:path';
 import { RequestMethod, StandardSchemaValidationPipe } from '@nestjs/common';
 import type { NestExpressApplication } from '@nestjs/platform-express';
+import type { NextFunction, Request, Response } from 'express';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { BRAND } from '@rshub/shared';
 import cookieParser from 'cookie-parser';
@@ -56,8 +57,21 @@ export function configureApp(app: NestExpressApplication, config: AppConfig): vo
     }),
   );
   app.use(cookieParser());
+  // No route accepts HTML-form bodies. Rejecting them blocks cross-site form posts to the public auth
+  // endpoints (login CSRF), which skip the CSRF check because there is no session yet.
+  app.use((req: Request & { requestId?: string }, res: Response, next: NextFunction) => {
+    if (req.method !== 'GET' && req.method !== 'HEAD' && req.is('application/x-www-form-urlencoded')) {
+      res.status(415).json({ statusCode: 415, code: ErrorCode.UNSUPPORTED_MEDIA_TYPE, message: 'Send the request body as JSON (application/json).', requestId: req.requestId });
+      return;
+    }
+    next();
+  });
+  // Personal data must never be stored by browsers or shared caches; handlers may still set their own header.
+  app.use('/api/v1', (_req: Request, res: Response, next: NextFunction) => {
+    res.setHeader('Cache-Control', 'no-store');
+    next();
+  });
   app.useBodyParser('json', { limit: '1mb' });
-  app.useBodyParser('urlencoded', { extended: false, limit: '256kb' });
 
   const allowed = new Set(config.corsOrigins);
   app.enableCors({
@@ -83,6 +97,39 @@ export function configureApp(app: NestExpressApplication, config: AppConfig): vo
   app.useGlobalFilters(new AllExceptionsFilter());
 
   const storage = app.get(StorageService);
+  if (storage.driver === 'netlify-blobs') {
+    // Public media lives in Netlify Blobs; serve it here and let the CDN keep it (objects are immutable).
+    app.use('/media', (req: Request & { requestId?: string }, res: Response, next: NextFunction) => {
+      if (req.method !== 'GET' && req.method !== 'HEAD') return next();
+      let key: string;
+      try {
+        key = decodeURIComponent(req.path.replace(/^\/+/, ''));
+      } catch {
+        key = '';
+      }
+      storage
+        .getPublicBlob(key)
+        .then((file) => {
+          if (!file) {
+            res.status(404).json({ statusCode: 404, code: ErrorCode.NOT_FOUND, message: 'File not found.', requestId: req.requestId });
+            return;
+          }
+          res.setHeader('Content-Type', file.contentType);
+          res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+          res.setHeader('Netlify-CDN-Cache-Control', 'public, max-age=31536000, durable, immutable');
+          res.setHeader('X-Content-Type-Options', 'nosniff');
+          res.setHeader('Content-Security-Policy', "default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; sandbox");
+          res.end(req.method === 'HEAD' ? undefined : file.body);
+        })
+        .catch((err: unknown) => {
+          if (err instanceof AppException && err.getStatus() === 400) {
+            res.status(404).json({ statusCode: 404, code: ErrorCode.NOT_FOUND, message: 'File not found.', requestId: req.requestId });
+            return;
+          }
+          next(err);
+        });
+    });
+  }
   if (storage.driver === 'local') {
     app.useStaticAssets(join(storage.localRoot, 'public'), {
       prefix: '/media/',
@@ -90,7 +137,15 @@ export function configureApp(app: NestExpressApplication, config: AppConfig): vo
       immutable: true,
       index: false,
       dotfiles: 'deny',
-      setHeaders: (res) => res.setHeader('X-Content-Type-Options', 'nosniff'),
+      setHeaders: (res) => {
+        res.setHeader('X-Content-Type-Options', 'nosniff');
+        // Uploaded files are served from the site origin: never let one run as a page (e.g. an SVG with script).
+        res.setHeader('Content-Security-Policy', "default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; sandbox");
+      },
+    });
+    // A missing media file gets the API's JSON error shape, not Express' default HTML page.
+    app.use('/media', (req: Request & { requestId?: string }, res: Response) => {
+      res.status(404).json({ statusCode: 404, code: ErrorCode.NOT_FOUND, message: 'File not found.', requestId: req.requestId });
     });
   }
 

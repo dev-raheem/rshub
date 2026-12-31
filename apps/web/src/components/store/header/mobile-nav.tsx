@@ -22,7 +22,7 @@ export function MobileNav({ categories }: { categories: CategoryNode[] }) {
 
   const item = (href: string, icon: ReactNode, label: ReactNode) => (
     <li>
-      <Link href={href} className="flex h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium text-navy-800 hover:bg-gray-50 [&_svg]:size-5 [&_svg]:text-gray-500">
+      <Link prefetch={false} href={href} className="flex h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium text-navy-800 hover:bg-gray-50 [&_svg]:size-5 [&_svg]:text-gray-500">
         {icon}
         {label}
       </Link>
@@ -52,7 +52,7 @@ export function MobileNav({ categories }: { categories: CategoryNode[] }) {
             <LoginLink className="flex h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-brand-600 text-sm font-semibold text-white">
               <LogIn className="size-4" aria-hidden /> Login
             </LoginLink>
-            <Link href={ROUTES.register} className="flex h-11 flex-1 items-center justify-center rounded-xl border border-gray-300 text-sm font-semibold text-navy-900">
+            <Link prefetch={false} href={ROUTES.register} className="flex h-11 flex-1 items-center justify-center rounded-xl border border-gray-300 text-sm font-semibold text-navy-900">
               Sign up
             </Link>
           </div>
@@ -84,13 +84,13 @@ export function MobileNav({ categories }: { categories: CategoryNode[] }) {
                     {expanded === c.id && (
                       <ul id={`m-cat-${c.id}`} className="mb-1 ml-3 border-l border-gray-100 pl-2 animate-fade-in">
                         <li>
-                          <Link href={categoryHref(c.slug)} className="flex h-10 items-center rounded-lg px-3 text-sm font-semibold text-brand-700 hover:bg-brand-50">
+                          <Link prefetch={false} href={categoryHref(c.slug)} className="flex h-10 items-center rounded-lg px-3 text-sm font-semibold text-brand-700 hover:bg-brand-50">
                             All {c.name}
                           </Link>
                         </li>
                         {c.children.map((ch) => (
                           <li key={ch.id}>
-                            <Link href={categoryHref(ch.slug)} className="flex h-10 items-center rounded-lg px-3 text-sm text-gray-700 hover:bg-gray-50">
+                            <Link prefetch={false} href={categoryHref(ch.slug)} className="flex h-10 items-center rounded-lg px-3 text-sm text-gray-700 hover:bg-gray-50">
                               {ch.name}
                             </Link>
                           </li>
@@ -99,7 +99,7 @@ export function MobileNav({ categories }: { categories: CategoryNode[] }) {
                     )}
                   </>
                 ) : (
-                  <Link href={categoryHref(c.slug)} className="flex h-11 items-center rounded-xl px-3 text-sm font-medium text-navy-800 hover:bg-gray-50">
+                  <Link prefetch={false} href={categoryHref(c.slug)} className="flex h-11 items-center rounded-xl px-3 text-sm font-medium text-navy-800 hover:bg-gray-50">
                     {c.name}
                   </Link>
                 )}

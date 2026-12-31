@@ -21,7 +21,7 @@ export async function generateMetadata({
   const { slug } = await params;
   const [r, sp] = await Promise.all([getBrand(slug), searchParams]);
   const b = r.data;
-  if (!b) return { title: r.ok ? 'Brand not found' : 'Brand', robots: { index: false } };
+  if (!b) return r.ok ? { title: 'Brand not found', robots: { index: false } } : { title: 'Brand' };
   const lp = parseListingParams(sp);
   const description = (
     b.description ?? `Shop genuine ${b.name} products online at the best prices in India on RSHUB.`

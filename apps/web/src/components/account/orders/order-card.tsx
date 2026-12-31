@@ -37,7 +37,7 @@ export function OrderCard({ order }: { order: OrderSummary }) {
             </Link>
           </h3>
           <p className="mt-0.5 text-xs text-gray-500">
-            {order.itemCount > 1 ? `+ ${plural(order.itemCount - 1, 'more item')} · ` : ''}
+            {order.lineCount > 1 ? `+ ${plural(order.lineCount - 1, 'more item')} · ` : ''}
             {order.paymentMethod === 'COD' ? 'Cash on Delivery' : 'Online payment'}
           </p>
           <p className="mt-1 font-bold text-navy-900 tabular-nums">{formatINR(order.totalPaise)}</p>

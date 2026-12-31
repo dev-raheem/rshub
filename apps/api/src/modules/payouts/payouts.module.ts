@@ -5,7 +5,7 @@ import { PayoutEligibilityService } from './payout-eligibility.service.js';
 import { PayoutsService } from './payouts.service.js';
 import { SellerPayoutsController } from './seller-payouts.controller.js';
 
-/** Seller payouts (maker-checker) and the hourly payout-eligibility job. */
+/** Seller payouts (maker-checker) and the payout-eligibility job (every 10 minutes). */
 @Module({
   controllers: [AdminPayoutsController, SellerPayoutsController],
   // SellerEventsService is stateless; providing it here keeps PayoutsModule bootable on its own.

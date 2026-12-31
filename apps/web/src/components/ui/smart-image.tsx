@@ -3,7 +3,7 @@
 import { ImageOff } from 'lucide-react';
 import Image, { type ImageProps } from 'next/image';
 import { useState } from 'react';
-import { cn } from '@/lib/utils';
+import { cn, imageSrc } from '@/lib/utils';
 
 /** next/image with a graceful branded fallback when the source is missing or fails. */
 export function SmartImage({ src, alt, className, ...props }: Omit<ImageProps, 'src'> & { src: string | null | undefined }) {
@@ -15,5 +15,5 @@ export function SmartImage({ src, alt, className, ...props }: Omit<ImageProps, '
       </div>
     );
   }
-  return <Image src={src} alt={alt} className={className} onError={() => setFailed(true)} {...props} />;
+  return <Image src={imageSrc(src)} alt={alt} className={className} onError={() => setFailed(true)} {...props} />;
 }

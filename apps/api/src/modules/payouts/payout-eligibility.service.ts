@@ -1,20 +1,29 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, type OnApplicationBootstrap } from '@nestjs/common';
 import { Cron, CronExpression } from '@nestjs/schedule';
 import { PrismaService } from '../../common/prisma/prisma.service.js';
+import { AppConfig } from '../../config/app-config.js';
 import { UTC_NOW, utcTs } from '../commissions/sql.js';
 
 /**
- * Hourly job: a Commission becomes ELIGIBLE for payout once its eligibleAt (delivery + return window,
+ * Every 10 minutes (and once shortly after boot, for scale-to-zero hosts): a Commission becomes ELIGIBLE for payout once its eligibleAt (delivery + return window,
  * set by OrderStateService) has passed AND the order item is still DELIVERED (no open return,
  * not returned/refunded). Runs on one instance at a time via a Postgres advisory lock.
  */
 @Injectable()
-export class PayoutEligibilityService {
+export class PayoutEligibilityService implements OnApplicationBootstrap {
   private readonly logger = new Logger(PayoutEligibilityService.name);
 
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly config: AppConfig,
+  ) {}
 
-  @Cron(CronExpression.EVERY_HOUR, { name: 'payout-eligibility' })
+  onApplicationBootstrap(): void {
+    if (this.config.isTest) return;
+    setTimeout(() => void this.scheduled(), 15_000).unref();
+  }
+
+  @Cron(CronExpression.EVERY_10_MINUTES, { name: 'payout-eligibility' })
   async scheduled(): Promise<void> {
     try {
       const res = await this.runEligibility();

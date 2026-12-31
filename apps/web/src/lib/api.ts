@@ -86,12 +86,25 @@ export async function api<T = unknown>(path: string, opts: ApiOptions = {}): Pro
   const res = await fetch(`/api/v1${path}${buildQuery(opts.query)}`, { method, headers, body, credentials: 'include', signal: opts.signal });
   if (res.status === 204) return undefined as T;
   const text = await res.text();
-  const data = text ? (JSON.parse(text) as unknown) : undefined;
+  let data: unknown;
+  try {
+    data = text ? (JSON.parse(text) as unknown) : undefined;
+  } catch {
+    data = undefined; // e.g. an HTML error page from the edge when the origin is unreachable
+  }
   if (!res.ok) {
     const e = (data ?? {}) as Partial<ApiErrorBody>;
-    throw new ApiError(res.status, e.code ?? 'ERROR', e.message ?? `Request failed (${res.status})`, e.details, e.requestId);
+    throw new ApiError(res.status, e.code ?? 'ERROR', e.message ?? fallbackErrorMessage(res.status), e.details, e.requestId);
   }
+  if (data === undefined && text) throw new ApiError(res.status, 'BAD_RESPONSE', fallbackErrorMessage(502));
   return data as T;
+}
+
+/** Message for error responses that carry no JSON body. */
+export function fallbackErrorMessage(status: number): string {
+  if (status === 502 || status === 503 || status === 504) return 'RSHUB is temporarily unavailable. Please try again in a minute.';
+  if (status === 429) return 'Too many requests. Please slow down and try again shortly.';
+  return `Request failed (${status}). Please try again.`;
 }
 
 /** Upload a file (multipart) — e.g. api.upload('/uploads/images?purpose=review', file). */

@@ -26,3 +26,13 @@ export function safeNext(next: string | null | undefined, fallback = '/'): strin
   if (!next || !next.startsWith('/') || next.startsWith('//') || next.startsWith('/\\')) return fallback;
   return next;
 }
+
+/**
+ * next/image source for API media. Absolute URLs on this site's own origin (`<site>/media/…`) become
+ * root-relative, so the image optimizer treats them as local files and fetches them through the server's
+ * `/media` rewrite instead of a round trip out through the public internet and back.
+ */
+export function imageSrc(src: string): string {
+  const site = (process.env.NEXT_PUBLIC_SITE_URL ?? '').replace(/\/$/, '');
+  return site && src.startsWith(`${site}/media/`) ? src.slice(site.length) : src;
+}

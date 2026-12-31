@@ -1,6 +1,7 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, type OnApplicationBootstrap } from '@nestjs/common';
 import { Cron, CronExpression } from '@nestjs/schedule';
 import { PrismaService } from '../../common/prisma/prisma.service.js';
+import { AppConfig } from '../../config/app-config.js';
 import { PaymentsService } from './payments.service.js';
 
 export interface ExpiryRunResult {
@@ -19,15 +20,22 @@ const TIME_BUDGET_MS = 90_000;
  * Every minute: unpaid online orders past `expiresAt` are either confirmed (Razorpay says a payment
  * was captured/authorized after all) or cancelled with stock released, the coupon returned and the
  * payment marked FAILED. Runs on one instance at a time (Postgres advisory lock).
+ * Also runs once shortly after boot, so scale-to-zero hosts catch up as soon as an instance wakes.
  */
 @Injectable()
-export class PaymentExpiryJob {
+export class PaymentExpiryJob implements OnApplicationBootstrap {
   private readonly logger = new Logger(PaymentExpiryJob.name);
 
   constructor(
     private readonly prisma: PrismaService,
     private readonly payments: PaymentsService,
+    private readonly config: AppConfig,
   ) {}
+
+  onApplicationBootstrap(): void {
+    if (this.config.isTest) return;
+    setTimeout(() => void this.cron(), 5_000).unref();
+  }
 
   @Cron(CronExpression.EVERY_MINUTE, { name: JOB_NAME })
   async cron(): Promise<void> {

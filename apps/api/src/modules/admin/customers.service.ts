@@ -144,6 +144,7 @@ export class CustomersService {
         paymentStatus: o.paymentStatus as PaymentStatus,
         totalPaise: o.totalPaise,
         itemCount: o.items.reduce((s, i) => s + i.quantity, 0),
+        lineCount: o.items.length,
         previewItems: o.items.slice(0, 3).map((i) => ({ title: i.title, imageUrl: i.imageUrl })),
         placedAt: o.placedAt.toISOString(),
         deliveredAt: o.deliveredAt?.toISOString() ?? null,

@@ -46,7 +46,7 @@ describe('Orders: customer views, cancellation and refunds (e2e)', () => {
     const all = (await c.client.get('/api/v1/orders').expect(200)).body as Paginated<OrderSummary>;
     const summary = all.items.find((o) => o.id === order.id)!;
     expect(Object.keys(summary).sort()).toEqual(
-      ['id', 'orderNumber', 'status', 'paymentMethod', 'paymentStatus', 'totalPaise', 'itemCount', 'previewItems', 'placedAt', 'deliveredAt'].sort(),
+      ['id', 'orderNumber', 'status', 'paymentMethod', 'paymentStatus', 'totalPaise', 'itemCount', 'lineCount', 'previewItems', 'placedAt', 'deliveredAt'].sort(),
     );
     expect(summary).toMatchObject({ status: 'CONFIRMED', paymentMethod: 'COD', totalPaise: order.summary.totalPaise, itemCount: 3, deliveredAt: null });
     expect((await c.client.get('/api/v1/orders?status=DELIVERED').expect(200)).body.total).toBe(0);
@@ -109,6 +109,9 @@ describe('Orders: customer views, cancellation and refunds (e2e)', () => {
     const c = await createCustomer(t.app, t.prisma);
     const order = await placeCodOrder(c, t.prisma, [{ variantId: a.variant.id, quantity: 2 }, { variantId: b.variant.id, quantity: 1 }], coupon.code);
     expect(await stockOf(t.prisma, a.variant.id)).toBe(3);
+    const soldOf = async (productId: string) => (await t.prisma.product.findUniqueOrThrow({ where: { id: productId } })).soldCount;
+    expect(await soldOf(a.product.id)).toBe(2); // COD is confirmed (and counted) at checkout
+    expect(await soldOf(b.product.id)).toBe(1);
     const itemA = order.items.find((i) => i.productId === a.product.id)!;
     const itemB = order.items.find((i) => i.productId === b.product.id)!;
 
@@ -120,14 +123,17 @@ describe('Orders: customer views, cancellation and refunds (e2e)', () => {
     expect(partial.items.find((i) => i.id === itemB.id)).toMatchObject({ status: 'CONFIRMED', canCancel: true });
     expect(partial).toMatchObject({ status: 'CONFIRMED', canCancel: true });
     expect(await stockOf(t.prisma, a.variant.id)).toBe(5);
+    expect(await soldOf(a.product.id)).toBe(0); // the cancelled units no longer count as sold
+    expect(await soldOf(b.product.id)).toBe(1);
     expect((await t.prisma.coupon.findUniqueOrThrow({ where: { id: coupon.id } })).usedCount).toBe(1);
 
     const again = await c.client.post(`/api/v1/orders/${order.id}/cancel`, { reason: 'Changed my mind', itemIds: [itemA.id] }).expect(409);
     expect(again.body.code).toBe('NOT_CANCELLABLE');
 
     const full = (await c.client.post(`/api/v1/orders/${order.id}/cancel`, { reason: 'Ordered by mistake' }).expect(200)).body as OrderDetail;
-    expect(full).toMatchObject({ status: 'CANCELLED', canCancel: false, refunds: [] });
+    expect(full).toMatchObject({ status: 'CANCELLED', canCancel: false, refunds: [], paymentStatus: 'FAILED' });
     expect(await stockOf(t.prisma, b.variant.id)).toBe(5);
+    expect(await soldOf(b.product.id)).toBe(0);
     expect((await t.prisma.coupon.findUniqueOrThrow({ where: { id: coupon.id } })).usedCount).toBe(0);
     expect(await t.prisma.couponRedemption.count({ where: { orderId: order.id } })).toBe(0);
     expect(await t.prisma.payment.findFirstOrThrow({ where: { orderId: order.id } })).toMatchObject({ status: 'FAILED' });
@@ -146,6 +152,8 @@ describe('Orders: customer views, cancellation and refunds (e2e)', () => {
     const res = (await c.client.post(`/api/v1/orders/${placed.order.id}/cancel`, { reason: 'Changed my mind' }).expect(200)).body as OrderDetail;
     expect(res).toMatchObject({ status: 'CANCELLED', paymentStatus: 'FAILED', refunds: [] });
     expect(await stockOf(t.prisma, shop.variant.id)).toBe(5);
+    // never confirmed, so never counted: cancelling must not push soldCount below its real value
+    expect((await t.prisma.product.findUniqueOrThrow({ where: { id: shop.product.id } })).soldCount).toBe(0);
     expect(rzp.calls.createRefund).toBe(0);
     await c.client.post(`/api/v1/orders/${placed.order.id}/pay`).expect(409);
   });

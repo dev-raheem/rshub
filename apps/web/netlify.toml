@@ -1,0 +1,25 @@
+# RSHUB website on Netlify (project "rshub-918"). Deploy: `netlify deploy --build --filter @rshub/web`.
+# Next.js runs through Netlify's Next.js runtime; the NestJS API is the separate "rshub-api" project.
+[build]
+  command = "pnpm --filter @rshub/shared build && pnpm --filter @rshub/web build"
+  publish = "apps/web/.next"
+
+[build.environment]
+  NODE_VERSION = "24"
+  # Build-time settings (baked into rewrites, canonical URLs, sitemap and next/image hosts).
+  API_URL = "https://rshub-api.netlify.app"
+  NEXT_PUBLIC_SITE_URL = "https://rshub-918.netlify.app"
+  MEDIA_BASE_URL = "https://rshub-918.netlify.app"
+
+# The browser talks to the API same-origin, so session cookies stay first-party and CSRF stays simple.
+[[redirects]]
+  from = "/api/v1/*"
+  to = "https://rshub-api.netlify.app/api/v1/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/media/*"
+  to = "https://rshub-api.netlify.app/media/:splat"
+  status = 200
+  force = true

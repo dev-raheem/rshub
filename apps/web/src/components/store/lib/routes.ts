@@ -11,7 +11,7 @@ export const ROUTES = {
   register: '/register',
   account: '/account',
   orders: '/account/orders',
-  wishlist: '/account/wishlist',
+  wishlist: '/wishlist',
   notifications: '/account/notifications',
   cart: '/cart',
   checkout: '/checkout',

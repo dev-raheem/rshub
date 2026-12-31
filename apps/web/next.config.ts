@@ -1,9 +1,10 @@
+import path from 'node:path';
 import type { NextConfig } from 'next';
 
 const API_URL = (process.env.API_URL ?? 'http://localhost:4000').replace(/\/$/, '');
 const isDev = process.env.NODE_ENV !== 'production';
 
-/** Image hosts: the API (local media) + optional S3/CDN public base. */
+/** Image hosts: the API (local media) + optional public media base (S3/CDN, or the public site serving /media). */
 const remotePatterns: NonNullable<NonNullable<NextConfig['images']>['remotePatterns']> = [];
 for (const base of [API_URL, process.env.MEDIA_BASE_URL]) {
   if (!base) continue;
@@ -19,7 +20,7 @@ const csp = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ''} https://checkout.razorpay.com`,
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob: https: http://localhost:4000",
+  `img-src 'self' data: blob: https:${isDev ? ' http://localhost:4000' : ''}`,
   "font-src 'self' data:",
   `connect-src 'self' https://*.razorpay.com${isDev ? ' ws: http://localhost:4000' : ''}`,
   'frame-src https://*.razorpay.com',
@@ -30,6 +31,11 @@ const csp = [
 ].join('; ');
 
 const nextConfig: NextConfig = {
+  // Self-contained server (.next/standalone) so production runs `node apps/web/server.js` from a
+  // release directory outside the repo (docs/DEPLOYMENT.md). Does not affect `next dev`/`next start`.
+  output: 'standalone',
+  // Monorepo: trace the workspace package (@rshub/shared) and hoisted node_modules from the repo root.
+  outputFileTracingRoot: path.join(__dirname, '../../'),
   cacheComponents: true,
   partialPrefetching: true,
   poweredByHeader: false,
@@ -42,7 +48,7 @@ const nextConfig: NextConfig = {
   images: {
     remotePatterns,
     formats: ['image/avif', 'image/webp'],
-    // Local development serves media from the API on localhost; production media comes from S3/CDN.
+    // Local development serves media from the API on localhost; production media comes from a public URL.
     dangerouslyAllowLocalIP: isDev,
   },
   /** Browser → same-origin /api/v1/* → NestJS API (first-party cookies, simple CSRF). */

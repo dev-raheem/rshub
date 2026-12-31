@@ -1,0 +1,39 @@
+# RSHUB API on Netlify (project "rshub-api"). Deploy: `netlify deploy --build --filter @rshub/api`.
+# The API runs as the Netlify Function netlify/functions/api.mjs; the website project proxies
+# /api/v1/* and /media/* here.
+[build]
+  # prisma generate only reads the schema, but prisma.config.ts needs some DATABASE_URL to load.
+  command = "DATABASE_URL=postgresql://build:build@localhost:5432/build pnpm --filter @rshub/shared build && DATABASE_URL=postgresql://build:build@localhost:5432/build pnpm --filter @rshub/api build"
+  # Publish ONLY this nearly empty folder — never the package directory (source, env files).
+  publish = "apps/api/netlify/public"
+
+[build.environment]
+  NODE_VERSION = "24"
+
+[functions]
+  # Trace files instead of bundling: NestJS relies on decorator metadata and optional dynamic requires.
+  node_bundler = "nft"
+
+# Netlify Functions run on Linux x64 (glibc). Ship only that build of the native packages: tracing
+# otherwise picks up every optional platform build (~100 MB of libvips alone).
+[functions."api"]
+  included_files = [
+    # The API itself runs in a forked child process (see netlify/functions/api.mjs).
+    "apps/api/dist/**",
+    "node_modules/.pnpm/pdfkit@*/node_modules/pdfkit/js/data/**",
+    "node_modules/.pnpm/@img+sharp-linux-x64@*/node_modules/@img/sharp-linux-x64/**",
+    "node_modules/.pnpm/@img+sharp-libvips-linux-x64@*/node_modules/@img/sharp-libvips-linux-x64/**",
+    "node_modules/.pnpm/argon2@*/node_modules/argon2/prebuilds/linux-x64/**",
+    "!node_modules/.pnpm/@img+sharp-darwin-*/**",
+    "!node_modules/.pnpm/@img+sharp-libvips-darwin-*/**",
+    "!node_modules/.pnpm/@img+sharp-linuxmusl-*/**",
+    "!node_modules/.pnpm/@img+sharp-libvips-linuxmusl-*/**",
+    "!node_modules/.pnpm/@img+sharp-linux-arm64@*/**",
+    "!node_modules/.pnpm/@img+sharp-libvips-linux-arm64@*/**",
+    "!node_modules/.pnpm/@img+sharp-linux-arm@*/**",
+    "!node_modules/.pnpm/@img+sharp-libvips-linux-arm@*/**",
+    "!node_modules/.pnpm/argon2@*/node_modules/argon2/prebuilds/darwin-*/**",
+    "!node_modules/.pnpm/argon2@*/node_modules/argon2/prebuilds/win32-*/**",
+    "!node_modules/.pnpm/argon2@*/node_modules/argon2/prebuilds/freebsd-*/**",
+    "!node_modules/.pnpm/argon2@*/node_modules/argon2/prebuilds/linux-arm*/**",
+  ]

@@ -3,6 +3,12 @@
   "version": "1.0.0",
   "private": true,
   "description": "RSHUB backend — NestJS REST API (/api/v1)",
+  "files": [
+    "dist",
+    "prisma/schema.prisma",
+    "prisma/migrations",
+    "prisma.config.ts"
+  ],
   "type": "module",
   "scripts": {
     "build": "pnpm db:generate && nest build",
@@ -31,6 +37,7 @@
     "@nestjs/schedule": "^12.0.5",
     "@nestjs/swagger": "^12.2.0",
     "@nestjs/throttler": "^6.8.0",
+    "@netlify/blobs": "^11.1.15",
     "@prisma/adapter-pg": "7.10.1",
     "@prisma/client": "7.10.1",
     "@rshub/shared": "workspace:*",

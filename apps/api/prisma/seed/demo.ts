@@ -42,6 +42,8 @@ const DAY = 86_400_000;
 const daysAgo = (n: number, base = Date.now()) => new Date(base - n * DAY);
 const CACHE_DIR = resolve(import.meta.dirname, '.cache');
 const DOWNLOAD = process.env.SEED_DOWNLOAD_IMAGES !== 'false';
+/** Generous interactive-transaction limits: a hosted DB is ~100 ms per round trip away, not localhost. */
+const TX_OPTS = { maxWait: 30_000, timeout: 120_000 };
 
 let storage: StorageService;
 const imageMemo = new Map<string, Promise<string>>();
@@ -256,7 +258,7 @@ export async function seedDemo(prisma: PrismaClient, categoryIds: Map<string, st
         await tx.inventoryLog.create({ data: { variantId: variant.id, delta: v.stock, stockAfter: v.stock, reason: 'INITIAL', note: 'Demo seed' } });
       }
       await recomputeProductDenorm(tx as never, product.id);
-    });
+    }, TX_OPTS);
     created++;
   }
   console.log(`  products: ${created} created (${DEMO_PRODUCTS.length} in catalogue)`);
@@ -491,7 +493,7 @@ export async function seedDemo(prisma: PrismaClient, categoryIds: Map<string, st
       } else {
         await tx.payment.create({ data: { orderId: order.id, provider: method, status: 'PENDING', amountPaise: priced.summary.totalPaise, method: 'cod', createdAt: placedAt } });
       }
-    });
+    }, TX_OPTS);
     orders++;
   }
   for (const [day, last] of seqByDay) {

@@ -90,6 +90,8 @@ describe('Returns: request, seller/admin handling, refunds (e2e)', () => {
       refund: { amountPaise: created.refundAmountPaise, method: 'RAZORPAY', status: 'PENDING' },
     });
     expect(await stockOf(t.prisma, shop.variant.id)).toBe(9); // 2 units restocked
+    // 3 sold on payment capture, 2 came back
+    expect((await t.prisma.product.findUniqueOrThrow({ where: { id: shop.product.id } })).soldCount).toBe(1);
     expect(rzp.calls.createRefund).toBe(1);
     // receiving again doesn't refund again
     await seller.post(`/api/v1/seller/returns/${created.id}/receive`).expect(409);

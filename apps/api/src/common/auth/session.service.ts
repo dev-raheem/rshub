@@ -47,12 +47,13 @@ export class SessionService {
     if (!token || token.length < 20 || token.length > 200) return null;
     const tokenHash = this.crypto.sha256(token);
     const key = this.cacheKey(tokenHash);
-    let cached = await this.redis.getJson<CachedSession>(key);
+    const useCache = this.redis.shared; // never cache sessions per instance (revocation must be instant)
+    let cached = useCache ? await this.redis.getJson<CachedSession>(key) : null;
     if (!cached) {
       const s = await this.prisma.session.findUnique({ where: { tokenHash } });
       if (!s || s.revokedAt || s.expiresAt <= new Date()) return null;
       cached = { sessionId: s.id, userId: s.userId, expiresAt: s.expiresAt.toISOString(), lastSeenAt: s.lastSeenAt.toISOString() };
-      await this.redis.setJson(key, cached, SESSION_CACHE_TTL);
+      if (useCache) await this.redis.setJson(key, cached, SESSION_CACHE_TTL);
     }
     if (new Date(cached.expiresAt) <= new Date()) {
       await this.redis.del(key);
@@ -61,7 +62,7 @@ export class SessionService {
     if (Date.now() - new Date(cached.lastSeenAt).getTime() > TOUCH_INTERVAL_MS) {
       const now = new Date();
       cached.lastSeenAt = now.toISOString();
-      await this.redis.setJson(key, cached, SESSION_CACHE_TTL);
+      if (useCache) await this.redis.setJson(key, cached, SESSION_CACHE_TTL);
       await this.prisma.session.updateMany({ where: { id: cached.sessionId }, data: { lastSeenAt: now } });
     }
     return { sessionId: cached.sessionId, userId: cached.userId };

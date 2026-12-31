@@ -23,7 +23,7 @@ apps/api/src/generated/
 
 # local uploads (dev storage driver)
 apps/api/storage/
-uploads/
+/uploads/
 
 # expo / react native
 apps/mobile/.expo/
@@ -52,3 +52,10 @@ apps/api/storage-test/
 
 # visual QA screenshots
 apps/web/.screenshots/
+
+# Cloudflare / OpenNext build output
+.wrangler/
+
+
+# Local Netlify folder
+.netlify

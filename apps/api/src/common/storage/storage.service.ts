@@ -15,7 +15,7 @@ export interface StoredObject {
   url: string | null;
 }
 
-/** Storage provider abstraction: local disk (development) or any S3-compatible object store. */
+/** Storage provider abstraction: local disk or any S3-compatible object store (AWS S3, Cloudflare R2, MinIO). */
 export interface StorageProvider {
   put(key: string, body: Buffer, contentType: string, visibility: Visibility): Promise<StoredObject>;
   get(key: string, visibility: Visibility): Promise<Buffer>;
@@ -30,11 +30,36 @@ function assertKey(key: string): void {
   if (!SAFE_KEY.test(key) || key.includes('..')) throw AppException.badRequest('Invalid storage key');
 }
 
+/**
+ * Short-lived HMAC-signed links to `GET /api/v1/files/private`, which streams the object through the API.
+ * Used by drivers without native presigned URLs (local disk, Netlify Blobs).
+ */
+class ProxyUrlSigner {
+  constructor(
+    private readonly apiBase: string,
+    private readonly secret: string,
+  ) {}
+
+  sign(key: string, expiresInSeconds: number): string {
+    assertKey(key);
+    const exp = Math.floor(Date.now() / 1000) + expiresInSeconds;
+    const sig = createHmac('sha256', this.secret).update(`${key}:${exp}`).digest('base64url');
+    return `${this.apiBase}/api/v1/files/private?key=${encodeURIComponent(key)}&exp=${exp}&sig=${sig}`;
+  }
+
+  verify(key: string, exp: number, sig: string): boolean {
+    if (!Number.isFinite(exp) || exp < Math.floor(Date.now() / 1000)) return false;
+    const expected = Buffer.from(createHmac('sha256', this.secret).update(`${key}:${exp}`).digest('base64url'));
+    const given = Buffer.from(sig);
+    return expected.length === given.length && timingSafeEqual(expected, given);
+  }
+}
+
 class LocalStorageProvider implements StorageProvider {
   constructor(
     private readonly root: string,
     private readonly apiBase: string,
-    private readonly secret: string,
+    readonly signer: ProxyUrlSigner,
   ) {}
 
   private pathFor(key: string, visibility: Visibility): string {
@@ -61,17 +86,72 @@ class LocalStorageProvider implements StorageProvider {
   }
 
   async signedUrl(key: string, expiresInSeconds: number): Promise<string> {
-    assertKey(key);
-    const exp = Math.floor(Date.now() / 1000) + expiresInSeconds;
-    const sig = createHmac('sha256', this.secret).update(`${key}:${exp}`).digest('base64url');
-    return `${this.apiBase}/api/v1/files/private?key=${encodeURIComponent(key)}&exp=${exp}&sig=${sig}`;
+    return this.signer.sign(key, expiresInSeconds);
   }
 
-  verifySignature(key: string, exp: number, sig: string): boolean {
-    if (!Number.isFinite(exp) || exp < Math.floor(Date.now() / 1000)) return false;
-    const expected = Buffer.from(createHmac('sha256', this.secret).update(`${key}:${exp}`).digest('base64url'));
-    const given = Buffer.from(sig);
-    return expected.length === given.length && timingSafeEqual(expected, given);
+  publicUrl(key: string): string {
+    return `${this.apiBase}/media/${key}`;
+  }
+}
+
+/**
+ * Netlify Blobs (site-wide stores, persist across deploys). Public objects are served by the API at
+ * `/media/<key>` (see app.setup.ts) with CDN caching; private ones only through signed proxy links.
+ * Netlify injects the site ID and token at runtime, so there is nothing to configure.
+ */
+const BLOB_STORES: Record<Visibility, string> = { public: 'media', private: 'private' };
+
+/** Fallback for objects written without metadata (e.g. uploaded with `netlify blobs:set`). */
+const TYPES_BY_EXT: Record<string, string> = {
+  webp: 'image/webp', avif: 'image/avif', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', svg: 'image/svg+xml', pdf: 'application/pdf',
+};
+function contentTypeFromKey(key: string): string {
+  return TYPES_BY_EXT[key.split('.').pop()?.toLowerCase() ?? ''] ?? 'application/octet-stream';
+}
+
+class NetlifyBlobsStorageProvider implements StorageProvider {
+  constructor(
+    private readonly apiBase: string,
+    readonly signer: ProxyUrlSigner,
+  ) {}
+
+  private async store(visibility: Visibility) {
+    const { getStore } = await import('@netlify/blobs');
+    // strong consistency: an upload is readable immediately (e.g. right after a seller adds an image)
+    return getStore({ name: BLOB_STORES[visibility], consistency: 'strong' });
+  }
+
+  async put(key: string, body: Buffer, contentType: string, visibility: Visibility): Promise<StoredObject> {
+    assertKey(key);
+    const bytes = new Uint8Array(body.byteLength);
+    bytes.set(body);
+    await (await this.store(visibility)).set(key, bytes.buffer, { metadata: { contentType } });
+    return { key, url: visibility === 'public' ? this.publicUrl(key) : null };
+  }
+
+  async get(key: string, visibility: Visibility): Promise<Buffer> {
+    assertKey(key);
+    const data = await (await this.store(visibility)).get(key, { type: 'arrayBuffer' });
+    if (data === null) throw AppException.notFound('File');
+    return Buffer.from(data);
+  }
+
+  /** Public object + its content type, for the /media route. Null when missing. */
+  async getPublic(key: string): Promise<{ body: Buffer; contentType: string } | null> {
+    assertKey(key);
+    const entry = await (await this.store('public')).getWithMetadata(key, { type: 'arrayBuffer' });
+    if (entry === null) return null;
+    const contentType = typeof entry.metadata?.contentType === 'string' ? entry.metadata.contentType : contentTypeFromKey(key);
+    return { body: Buffer.from(entry.data), contentType };
+  }
+
+  async delete(key: string, visibility: Visibility): Promise<void> {
+    assertKey(key);
+    await (await this.store(visibility)).delete(key);
+  }
+
+  async signedUrl(key: string, expiresInSeconds: number): Promise<string> {
+    return this.signer.sign(key, expiresInSeconds);
   }
 
   publicUrl(key: string): string {
@@ -150,18 +230,23 @@ class S3StorageProvider implements StorageProvider {
 export class StorageService implements StorageProvider {
   private readonly logger = new Logger(StorageService.name);
   private readonly provider: StorageProvider;
-  readonly driver: 'local' | 's3';
+  readonly driver: 'local' | 's3' | 'netlify-blobs';
   readonly localRoot: string;
 
   constructor(private readonly config: AppConfig) {
-    this.driver = config.env.STORAGE_DRIVER;
-    this.localRoot = resolve(config.env.STORAGE_LOCAL_DIR);
-    if (this.driver === 's3') {
+    const e = config.env;
+    this.driver = e.STORAGE_DRIVER;
+    this.localRoot = resolve(e.STORAGE_LOCAL_DIR);
+    const apiBase = e.API_PUBLIC_URL.replace(/\/$/, '');
+    const signer = new ProxyUrlSigner(apiBase, e.APP_SECRET);
+    if (this.driver === 'netlify-blobs') {
+      this.provider = new NetlifyBlobsStorageProvider(apiBase, signer);
+    } else if (this.driver === 's3') {
       if (!config.integrations.s3) this.logger.warn('STORAGE_DRIVER=s3 but S3 credentials are incomplete — uploads will fail');
       this.provider = new S3StorageProvider(config);
     } else {
-      if (config.isProd) this.logger.warn('Using LOCAL disk storage in production — configure S3 for multi-instance deployments');
-      this.provider = new LocalStorageProvider(this.localRoot, config.env.API_PUBLIC_URL.replace(/\/$/, ''), config.env.APP_SECRET);
+      if (config.isProd) this.logger.warn('Using LOCAL disk storage in production — configure S3/R2 for multi-instance deployments');
+      this.provider = new LocalStorageProvider(this.localRoot, apiBase, signer);
     }
   }
 
@@ -181,8 +266,16 @@ export class StorageService implements StorageProvider {
     return this.provider.publicUrl(key);
   }
 
-  /** Local driver only: validate a signed private-file URL. */
-  verifyLocalSignature(key: string, exp: number, sig: string): boolean {
-    return this.provider instanceof LocalStorageProvider && this.provider.verifySignature(key, exp, sig);
+  /** Validate a signed `/files/private` link (local + Netlify Blobs drivers; S3 uses its own presigned URLs). */
+  verifyProxySignature(key: string, exp: number, sig: string): boolean {
+    const p = this.provider;
+    return (p instanceof LocalStorageProvider || p instanceof NetlifyBlobsStorageProvider) && p.signer.verify(key, exp, sig);
+  }
+
+  /** Public object for the /media route when the driver keeps media in Netlify Blobs. */
+  getPublicBlob(key: string): Promise<{ body: Buffer; contentType: string } | null> {
+    const p = this.provider;
+    if (!(p instanceof NetlifyBlobsStorageProvider)) return Promise.resolve(null);
+    return p.getPublic(key);
   }
 }
