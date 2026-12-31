@@ -10,6 +10,5 @@ pnpm --filter @rshub/web typecheck
 pnpm --filter @rshub/web build      # standalone server in .next/standalone
 ```
 
-Production: the Next.js server runs on the API machine behind the Cloudflare edge worker (`worker.ts`,
-`wrangler.jsonc`, `pnpm edge:assets` / `pnpm edge:deploy`). Release with `scripts/release-mac.sh`;
-see [docs/DEPLOYMENT.md](../../docs/DEPLOYMENT.md) sections 0 and 3.
+Production: Netlify project `rshub-918` (`netlify.toml`), which proxies `/api/v1` and `/media` to the API
+project. Deploy with `scripts/deploy-netlify.sh`; see [docs/DEPLOYMENT.md](../../docs/DEPLOYMENT.md) sections 0 and 3.

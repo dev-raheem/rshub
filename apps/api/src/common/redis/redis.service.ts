@@ -1,6 +1,7 @@
 import { Injectable, Logger, type OnModuleDestroy } from '@nestjs/common';
 import { Redis } from 'ioredis';
 import { AppConfig } from '../../config/app-config.js';
+import { MemoryRedisClient } from './memory-redis.js';
 
 /**
  * Thin wrapper over ioredis. All keys are namespaced with REDIS_KEY_PREFIX.
@@ -10,8 +11,21 @@ import { AppConfig } from '../../config/app-config.js';
 export class RedisService implements OnModuleDestroy {
   private readonly logger = new Logger(RedisService.name);
   readonly client: Redis;
+  /**
+   * True when every API instance sees the same store (real Redis). False for REDIS_URL=memory://, where
+   * security-relevant caches (sessions, permissions) must be bypassed: a logout or role change on one
+   * instance would not reach the copies cached by others.
+   */
+  readonly shared: boolean = true;
 
   constructor(config: AppConfig) {
+    if (config.env.REDIS_URL.startsWith('memory:')) {
+      // Single-instance hosts without Redis (see memory-redis.ts). Same API surface, kept in process.
+      this.client = new MemoryRedisClient(config.env.REDIS_KEY_PREFIX) as unknown as Redis;
+      this.shared = false;
+      this.logger.warn('REDIS_URL=memory:// — using in-process storage (single API instance only)');
+      return;
+    }
     this.client = new Redis(config.env.REDIS_URL, {
       keyPrefix: config.env.REDIS_KEY_PREFIX,
       maxRetriesPerRequest: 3,

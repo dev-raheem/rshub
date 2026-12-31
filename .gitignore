@@ -54,6 +54,8 @@ apps/api/storage-test/
 apps/web/.screenshots/
 
 # Cloudflare / OpenNext build output
-.edge-assets/
 .wrangler/
 
+
+# Local Netlify folder
+.netlify

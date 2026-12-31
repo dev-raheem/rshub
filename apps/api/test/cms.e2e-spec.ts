@@ -310,8 +310,11 @@ describe('CMS: banners, homepage sections, /home, newsletter (e2e)', () => {
 
       const list = await cms.client.get('/api/v1/admin/newsletter?pageSize=2').expect(200);
       expect(list.body).toMatchObject({ total: 3, pageSize: 2, totalPages: 2 });
-      expect(list.body.items[0]).toEqual({
-        id: expect.any(String), email: expect.any(String), source: null, subscribed: expect.any(Boolean), subscribedAt: expect.any(String), unsubscribedAt: expect.anything(),
+      const first = list.body.items[0];
+      expect(first).toEqual({
+        // rows created in the same millisecond have no fixed order, so the first one may or may not be unsubscribed
+        id: expect.any(String), email: expect.any(String), source: null, subscribed: expect.any(Boolean), subscribedAt: expect.any(String),
+        unsubscribedAt: first.subscribed ? null : expect.any(String),
       });
       expect((await cms.client.get('/api/v1/admin/newsletter?status=unsubscribed').expect(200)).body.items.map((s: { email: string }) => s.email)).toEqual(['gone@example.com']);
       expect((await cms.client.get('/api/v1/admin/newsletter?q=ARJUN').expect(200)).body.total).toBe(1);

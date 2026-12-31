@@ -97,6 +97,39 @@ export function configureApp(app: NestExpressApplication, config: AppConfig): vo
   app.useGlobalFilters(new AllExceptionsFilter());
 
   const storage = app.get(StorageService);
+  if (storage.driver === 'netlify-blobs') {
+    // Public media lives in Netlify Blobs; serve it here and let the CDN keep it (objects are immutable).
+    app.use('/media', (req: Request & { requestId?: string }, res: Response, next: NextFunction) => {
+      if (req.method !== 'GET' && req.method !== 'HEAD') return next();
+      let key: string;
+      try {
+        key = decodeURIComponent(req.path.replace(/^\/+/, ''));
+      } catch {
+        key = '';
+      }
+      storage
+        .getPublicBlob(key)
+        .then((file) => {
+          if (!file) {
+            res.status(404).json({ statusCode: 404, code: ErrorCode.NOT_FOUND, message: 'File not found.', requestId: req.requestId });
+            return;
+          }
+          res.setHeader('Content-Type', file.contentType);
+          res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+          res.setHeader('Netlify-CDN-Cache-Control', 'public, max-age=31536000, durable, immutable');
+          res.setHeader('X-Content-Type-Options', 'nosniff');
+          res.setHeader('Content-Security-Policy', "default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; sandbox");
+          res.end(req.method === 'HEAD' ? undefined : file.body);
+        })
+        .catch((err: unknown) => {
+          if (err instanceof AppException && err.getStatus() === 400) {
+            res.status(404).json({ statusCode: 404, code: ErrorCode.NOT_FOUND, message: 'File not found.', requestId: req.requestId });
+            return;
+          }
+          next(err);
+        });
+    });
+  }
   if (storage.driver === 'local') {
     app.useStaticAssets(join(storage.localRoot, 'public'), {
       prefix: '/media/',

@@ -14,8 +14,6 @@ allowBuilds:
   unrs-resolver: true
   "@swc/core": true
   "@firebase/util": true
-  # Cloudflare Workers runtime binary (OpenNext / wrangler)
-  workerd: true
   # telemetry postinstall from swagger-ui-dist — explicitly denied
   "@scarf/scarf": false
 
@@ -25,3 +23,10 @@ minimumReleaseAgeExclude:
   - "@aws-sdk/s3-request-presigner@3.1197.0"
   - vite@8.4.6
   - "@hookform/resolvers@7.0.27"
+
+# Also install the Linux x64/arm64 (glibc) builds of native packages such as sharp, so the API bundle
+# built on a Mac runs on Netlify Server (Linux).
+supportedArchitectures:
+  os: [current, linux]
+  cpu: [current, x64, arm64]
+  libc: [current, glibc]

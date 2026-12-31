@@ -16,7 +16,9 @@ export class PrismaService extends PrismaClient implements OnModuleInit, OnModul
 
   constructor(config: AppConfig) {
     super({
-      adapter: new PrismaPg({ connectionString: config.env.DATABASE_URL, max: config.isTest ? 5 : 15 }),
+      // Idle connections are recycled after 30 s: some hosts (e.g. Netlify Server) cut outbound
+      // connections that stay quiet for 60 s, and a pool must never hand out a dead one.
+      adapter: new PrismaPg({ connectionString: config.env.DATABASE_URL, max: config.isTest ? 5 : 15, idleTimeoutMillis: 30_000 }),
       log: config.isDev ? ['warn', 'error'] : ['error'],
     });
   }

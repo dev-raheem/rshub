@@ -10,9 +10,7 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "e2e": "playwright test",
-    "edge:assets": "node scripts/edge-assets.mjs",
-    "edge:deploy": "pnpm edge:assets && wrangler deploy"
+    "e2e": "playwright test"
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.27",
@@ -45,7 +43,6 @@
     "jsdom": "^31.3.0",
     "tailwindcss": "4.3.3",
     "typescript": "^5",
-    "vitest": "^5.1.2",
-    "wrangler": "^4.177.0"
+    "vitest": "^5.1.2"
   }
 }

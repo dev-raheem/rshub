@@ -50,7 +50,8 @@ export const envSchema = z.object({
   RAZORPAY_WEBHOOK_SECRET: optionalStr,
   RAZORPAY_API_BASE: z.string().default('https://api.razorpay.com/v1'),
 
-  STORAGE_DRIVER: z.enum(['local', 's3']).default('local'),
+  /** local disk | S3-compatible (AWS S3, R2, MinIO) | Netlify Blobs (on Netlify; configured automatically). */
+  STORAGE_DRIVER: z.enum(['local', 's3', 'netlify-blobs']).default('local'),
   STORAGE_LOCAL_DIR: z.string().default('./storage'),
   S3_ENDPOINT: optionalStr,
   S3_REGION: z.string().default('ap-south-1'),
@@ -89,13 +90,20 @@ export const envSchema = z.object({
   AI_MODEL_FAST: z.string().default('claude-haiku-5-5'),
 
   SENTRY_DSN: optionalStr,
+  /** Shared secret for POST /api/v1/internal/jobs (scheduled function on hosts without in-process cron). */
+  JOBS_SECRET: optionalStr,
 });
 
 export type Env = z.infer<typeof envSchema>;
 
 export function parseEnv(source: NodeJS.ProcessEnv = process.env): Env {
   // Container hosts (Render, Cloud Run, Cloudflare Containers…) tell the app which port to bind via PORT.
-  const result = envSchema.safeParse({ ...source, API_PORT: source.API_PORT || source.PORT });
+  const result = envSchema.safeParse({
+    ...source,
+    API_PORT: source.API_PORT || source.PORT,
+    // Netlify Database injects NETLIFY_DB_URL (production or preview branch).
+    DATABASE_URL: source.DATABASE_URL || source.NETLIFY_DB_URL,
+  });
   if (!result.success) {
     const lines = result.error.issues.map((i) => `  • ${i.path.join('.')}: ${i.message}`).join('\n');
     throw new Error(`Invalid environment configuration:\n${lines}\nSee .env.example for documentation.`);

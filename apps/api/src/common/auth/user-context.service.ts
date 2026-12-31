@@ -22,7 +22,8 @@ export class UserContextService {
   }
 
   async load(userId: string): Promise<AuthUser | null> {
-    const cached = await this.redis.getJson<AuthUser>(this.key(userId));
+    // Roles/permissions/status: never cached per instance (see RedisService.shared).
+    const cached = this.redis.shared ? await this.redis.getJson<AuthUser>(this.key(userId)) : null;
     if (cached) return cached;
     const u = await this.prisma.user.findUnique({
       where: { id: userId },
@@ -53,7 +54,7 @@ export class UserContextService {
       marketingOptIn: u.marketingOptIn,
       createdAt: u.createdAt.toISOString(),
     };
-    await this.redis.setJson(this.key(userId), user, TTL);
+    if (this.redis.shared) await this.redis.setJson(this.key(userId), user, TTL);
     return user;
   }
 
